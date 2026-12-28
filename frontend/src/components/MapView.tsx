@@ -24,7 +24,6 @@ export default function MapView() {
       zoom: mapState.zoom,
       pitch: mapState.pitch,
       bearing: mapState.bearing,
-      antialias: true,
     });
 
     map.current.on('load', () => {
@@ -201,7 +200,6 @@ export default function MapView() {
 
         {/* Fullscreen */}
         <button
-          onClick={() => map.current?.toggleFullscreen?.()}
           className="p-2 bg-atlas-bg-panel/90 backdrop-blur-sm rounded-lg border border-atlas-surface hover:bg-atlas-surface transition-colors"
           title="Fullscreen"
         >

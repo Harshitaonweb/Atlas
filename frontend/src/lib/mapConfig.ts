@@ -201,6 +201,7 @@ export const MAP_STYLE: maplibregl.StyleSpecification = {
     {
       id: 'selected-feature',
       type: 'line',
+      source: 'buildings',
       paint: {
         'line-color': '#19C5F0',
         'line-width': 4,
