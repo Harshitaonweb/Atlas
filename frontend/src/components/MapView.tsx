@@ -3,13 +3,13 @@ import maplibregl from 'maplibre-gl';
 import { motion } from 'framer-motion';
 import { useAtlasStore } from '@/lib/store';
 import { MAP_STYLE, DEFAULT_VIEW_STATE, LAYER_TOGGLES } from '@/lib/mapConfig';
-import { ZoomIn, ZoomOut, RotateCcw, Maximize2, Layers, Map as MapIcon, Cube } from 'lucide-react';
+import { ZoomIn, ZoomOut, RotateCcw, Maximize2, Layers, Map as MapIcon } from 'lucide-react';
 import clsx from 'clsx';
 
 export default function MapView() {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
-  const { mapState, setMapState, setSelectedFeature, activeSection } = useAtlasStore();
+  const { mapState, setMapState, setSelectedFeature } = useAtlasStore();
   const [is3D, setIs3D] = useState(true);
   const [showLayers, setShowLayers] = useState(false);
 
@@ -19,8 +19,8 @@ export default function MapView() {
 
     map.current = new maplibregl.Map({
       container: mapContainer.current,
-      style: MAP_STYLE,
-      center: mapState.center,
+      style: MAP_STYLE as maplibregl.StyleSpecification,
+      center: mapState.center as maplibregl.LngLatLike,
       zoom: mapState.zoom,
       pitch: mapState.pitch,
       bearing: mapState.bearing,
@@ -52,7 +52,7 @@ export default function MapView() {
         ...DEFAULT_VIEW_STATE,
         duration: 2000,
         essential: true,
-      });
+      } as maplibregl.FlyToOptions);
     });
 
     map.current.on('click', (e) => {
@@ -79,12 +79,12 @@ export default function MapView() {
   useEffect(() => {
     if (!map.current) return;
     map.current.flyTo({
-      center: mapState.center,
+      center: mapState.center as maplibregl.LngLatLike,
       zoom: mapState.zoom,
       pitch: mapState.pitch,
       bearing: mapState.bearing,
       duration: 500,
-    });
+    } as maplibregl.FlyToOptions);
   }, [mapState.center, mapState.zoom, mapState.pitch, mapState.bearing]);
 
   // Handle 3D toggle
@@ -99,26 +99,19 @@ export default function MapView() {
   const resetView = () => {
     if (!map.current) return;
     map.current.flyTo({
-      ...DEFAULT_VIEW_STATE,
+      longitude: DEFAULT_VIEW_STATE.longitude,
+      latitude: DEFAULT_VIEW_STATE.latitude,
+      zoom: DEFAULT_VIEW_STATE.zoom,
+      pitch: DEFAULT_VIEW_STATE.pitch,
+      bearing: DEFAULT_VIEW_STATE.bearing,
       duration: 1500,
-    });
+    } as maplibregl.FlyToOptions);
     setMapState({
-      center: DEFAULT_VIEW_STATE as [number, number],
+      center: [DEFAULT_VIEW_STATE.longitude, DEFAULT_VIEW_STATE.latitude],
       zoom: DEFAULT_VIEW_STATE.zoom,
       pitch: DEFAULT_VIEW_STATE.pitch,
       bearing: DEFAULT_VIEW_STATE.bearing,
     });
-  };
-
-  // Toggle layer
-  const toggleLayer = (layerId: string) => {
-    if (!map.current) return;
-    const visibility = map.current.getLayoutProperty(layerId, 'visibility');
-    if (visibility === 'visible') {
-      map.current.setLayoutProperty(layerId, 'visibility', 'none');
-    } else {
-      map.current.setLayoutProperty(layerId, 'visibility', 'visible');
-    }
   };
 
   return (
@@ -151,7 +144,11 @@ export default function MapView() {
           className="p-2 bg-atlas-bg-panel/90 backdrop-blur-sm rounded-lg border border-atlas-surface hover:bg-atlas-surface transition-colors"
           title={is3D ? 'Switch to 2D' : 'Switch to 3D'}
         >
-          <Cube className={clsx('w-5 h-5', is3D ? 'text-atlas-cyan' : 'text-atlas-text-secondary')} />
+          <svg className={clsx('w-5 h-5', is3D ? 'text-atlas-cyan' : 'text-atlas-text-secondary')} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+            <line x1="12" y1="22.08" x2="12" y2="12" />
+          </svg>
         </button>
 
         {/* Reset View */}
@@ -204,7 +201,7 @@ export default function MapView() {
 
         {/* Fullscreen */}
         <button
-          onClick={() => map.current?.toggleFullscreen()}
+          onClick={() => map.current?.toggleFullscreen?.()}
           className="p-2 bg-atlas-bg-panel/90 backdrop-blur-sm rounded-lg border border-atlas-surface hover:bg-atlas-surface transition-colors"
           title="Fullscreen"
         >
@@ -221,7 +218,7 @@ export default function MapView() {
         <div className="flex items-center space-x-2">
           <MapIcon className="w-4 h-4 text-atlas-cyan" />
           <span className="text-sm font-medium text-atlas-text-primary capitalize">
-            {activeSection === 'command' ? 'Digital Twin Mode' : activeSection.replace('_', ' ')}
+            Digital Twin Mode
           </span>
         </div>
       </motion.div>
