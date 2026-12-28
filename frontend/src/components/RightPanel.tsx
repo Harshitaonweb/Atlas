@@ -1,7 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Info, MapPin, Building2, Car, CloudRain, Wind, AlertTriangle } from 'lucide-react';
+import { X, MapPin, Building2, Car, CloudRain, Wind, AlertTriangle } from 'lucide-react';
 import { useAtlasStore } from '@/lib/store';
-import clsx from 'clsx';
 
 export default function RightPanel() {
   const { rightPanelOpen, setRightPanelOpen, mapState } = useAtlasStore();
@@ -45,7 +44,7 @@ export default function RightPanel() {
 
               {/* Feature Name */}
               <h3 className="text-lg font-semibold text-atlas-text-primary mb-1">
-                {selectedFeature.properties.name || 'Unknown Feature'}
+                {String(selectedFeature.properties.name || 'Unknown Feature')}
               </h3>
               <p className="text-sm text-atlas-text-muted mb-4">
                 ID: {selectedFeature.id}
