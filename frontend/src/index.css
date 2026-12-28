@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ATLAS Design System - Global Styles */
+
+:root {
+  --color-bg: #07111F;
+  --color-bg-secondary: #0B1929;
+  --color-panel: #10243A;
+  --color-surface: #142B42;
+  --color-cyan: #19C5F0;
+  --color-blue: #568CFF;
+  --color-success: #45D6A5;
+  --color-warning: #FFB547;
+  --color-critical: #FF5B68;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--color-bg);
+  color: #F3F7FC;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-panel);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-cyan);
+}
+
+/* MapLibre dark theme overrides */
+.maplibregl-ctrl-group {
+  background: var(--color-bg-panel) !important;
+  border: 1px solid var(--color-surface) !important;
+}
+
+.maplibregl-ctrl-group button {
+  background: transparent !important;
+}
+
+.maplibregl-ctrl-group button:hover {
+  background: var(--color-surface) !important;
+}
+
+.maplibregl-ctrl-icon {
+  filter: invert(1) !important;
+}
+
+/* Selection highlight */
+.selected-feature {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
+}
+
+/* Loading animation */
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 3s linear infinite;
+}
+
+/* Glow effect utilities */
+.glow-cyan {
+  box-shadow: 0 0 15px rgba(25, 197, 240, 0.4);
+}
+
+.glow-blue {
+  box-shadow: 0 0 15px rgba(86, 140, 255, 0.4);
+}
+
+.glow-success {
+  box-shadow: 0 0 15px rgba(69, 214, 165, 0.4);
+}
+
+.glow-warning {
+  box-shadow: 0 0 15px rgba(255, 181, 71, 0.4);
+}
+
+.glow-critical {
+  box-shadow: 0 0 15px rgba(255, 91, 104, 0.4);
+}
+
+/* Glassmorphism panel */
+.glass-panel {
+  background: rgba(16, 36, 58, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(25, 197, 240, 0.1);
+}
+
+/* Animated border */
+.animated-border {
+  position: relative;
+  overflow: hidden;
+}
+
+.animated-border::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-cyan), transparent);
+  animation: border-slide 2s linear infinite;
+}
+
+@keyframes border-slide {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* Data visualization colors */
+.viz-traffic-low { color: #45D6A5; }
+.viz-traffic-moderate { color: #FFB547; }
+.viz-traffic-high { color: #FF5B68; }
+
+.viz-flood-low { color: #45D6A5; }
+.viz-flood-moderate { color: #FFB547; }
+.viz-flood-high { color: #FF5B68; }
+
+.viz-air-good { color: #45D6A5; }
+.viz-air-moderate { color: #FFB547; }
+.viz-air-poor { color: #FF5B68; }
+.viz-air-severe { color: #8B0000; }
