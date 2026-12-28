@@ -1,6 +1,7 @@
+// ATLAS API Client
 import { CityConfig, WeatherData, AirQualityData, Alert, CityStatistics } from '@/types';
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+const API_BASE = '/api';
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, {

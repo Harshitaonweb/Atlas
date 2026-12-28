@@ -1,6 +1,7 @@
-// MapLibre GL JS Configuration for ATLAS Digital Earth
+// MapLibre GL JS Configuration for ATLAS Digital Twin
+import maplibregl from 'maplibre-gl';
 
-export const MAP_STYLE: maplibregl.Style = {
+export const MAP_STYLE: maplibregl.StyleSpecification = {
   version: 8,
   name: 'ATLAS Dark Digital Twin',
   sources: {
@@ -142,7 +143,7 @@ export const MAP_STYLE: maplibregl.Style = {
           'residential', '#1a2a3a',
           '#1a2a4a'
         ],
-        'fill-extrusion-height': ['coalesce', ['get', 'height'], ['get', 'levels', 10] * 3, 10],
+        'fill-extrusion-height': ['coalesce', ['get', 'height'], 10],
         'fill-extrusion-base': 0,
         'fill-extrusion-opacity': 0.9,
       },
