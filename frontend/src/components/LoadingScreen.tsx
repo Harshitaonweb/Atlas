@@ -44,9 +44,6 @@ export default function LoadingScreen({ message }: LoadingScreenProps) {
               ease: 'easeInOut',
               delay: i * 0.5,
             }}
-            css={`
-              transform-origin: 60px;
-            `}
           />
         ))}
       </div>
