@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAtlasStore } from '@/lib/store';
-import { useEffect } from 'react';
-import maplibregl from 'maplibre-gl';
 
 // Components
 import Sidebar from '@/components/Sidebar';
@@ -17,7 +15,7 @@ type AppMode = 'landing' | 'loading' | 'main';
 
 function App() {
   const [appMode, setAppMode] = useState<AppMode>('landing');
-  const { isLoading, loadingMessage } = useAtlasStore();
+  const { loadingMessage } = useAtlasStore();
 
   const handleEnterAtlas = () => {
     setAppMode('loading');
