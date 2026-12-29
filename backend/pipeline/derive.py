@@ -1,0 +1,561 @@
+"""Derive analysis-ready layers from raw sources.
+
+Outputs (data/processed/<city>/):
+  buildings.parquet   footprints with height + provenance and population share
+  roads.parquet       undirected road segments (display/selection) with traffic-model attributes
+  facilities.parquet  normalised public facilities snapped to the road graph
+  zones.parquet       ~125 m hex analysis zones: terrain, exposure, population, flood index, access
+  pop_history.parquet WorldPop 1 km cells with population 2000-2020
+  areas.parquet       named neighbourhood areas (Overture divisions) with aggregated stats
+Every modelled column is documented in docs/MODELS.md.
+"""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+from typing import Dict, List
+
+import geopandas as gpd
+import networkx as nx
+import numpy as np
+import osmnx as ox
+import pandas as pd
+import rasterio
+import shapely
+from rasterio import features as rfeatures
+from rasterio.warp import Resampling, calculate_default_transform, reproject
+from scipy import ndimage
+from scipy.spatial import cKDTree
+from shapely.geometry import Polygon, box
+
+from .common import load_city, log, processed_dir, raw_dir
+
+FLOOR_HEIGHT_M = 3.2
+WGS84 = "EPSG:4326"
+
+FACILITY_TYPES = {
+    "hospital": "hospital", "clinic": "clinic", "school": "school", "college": "higher_education",
+    "university": "higher_education", "fire_station": "fire_station", "police": "police",
+}
+# Facility types used for accessibility analysis and their default service thresholds.
+ACCESS_TYPES = {
+    "hospital": {"metric": "time", "threshold": 10.0, "unit": "min drive"},
+    "clinic": {"metric": "time", "threshold": 8.0, "unit": "min drive"},
+    "school": {"metric": "distance", "threshold": 1000.0, "unit": "m network distance"},
+    "fire_station": {"metric": "time", "threshold": 8.0, "unit": "min drive"},
+    "police": {"metric": "time", "threshold": 10.0, "unit": "min drive"},
+}
+ACCESS_SPEED_KPH = 15.0  # zone centroid -> nearest road node connector speed
+
+# Flood susceptibility weights (sum to 1). Expert-judgement weights, not calibrated.
+FLOOD_WEIGHTS = {
+    "f_depression": 0.30, "f_low_height": 0.20, "f_river": 0.12, "f_flat": 0.08,
+    "f_impervious": 0.15, "f_drainage_gap": 0.10, "f_water": 0.05,
+}
+
+RESIDENTIAL_WEIGHT = {  # dasymetric weights by Overture building class
+    None: 1.0, "residential": 1.0, "house": 1.0, "apartments": 1.0, "detached": 1.0,
+    "semidetached_house": 1.0, "terrace": 1.0, "dormitory": 1.0, "hut": 1.0,
+    "commercial": 0.3, "retail": 0.3, "office": 0.2, "industrial": 0.1, "warehouse": 0.05,
+    "school": 0.05, "college": 0.05, "university": 0.05, "hospital": 0.1, "religious": 0.05,
+    "temple": 0.05, "mosque": 0.05, "church": 0.05, "civic": 0.1, "government": 0.1,
+    "public": 0.1, "train_station": 0.0, "transportation": 0.0, "parking": 0.0, "garage": 0.05,
+    "roof": 0.0, "service": 0.05, "construction": 0.2,
+}
+
+
+# --------------------------------------------------------------------------------------
+# helpers
+# --------------------------------------------------------------------------------------
+def _read_geoparquet(path: Path) -> gpd.GeoDataFrame:
+    try:
+        gdf = gpd.read_parquet(path)
+        if gdf.crs is None:
+            gdf = gdf.set_crs(WGS84)
+        return gdf
+    except ValueError:  # parquet written without GeoParquet metadata -> WKB column
+        df = pd.read_parquet(path)
+        geom = shapely.from_wkb(df.pop("geometry").values)
+        return gpd.GeoDataFrame(df, geometry=geom, crs=WGS84)
+
+
+def _hex_grid(bounds, radius: float) -> gpd.GeoSeries:
+    minx, miny, maxx, maxy = bounds
+    dx, dy = 1.5 * radius, math.sqrt(3) * radius
+    angles = np.deg2rad(np.arange(0, 360, 60))
+    unit = np.c_[np.cos(angles), np.sin(angles)] * radius
+    polys = []
+    for col in range(int((maxx - minx) / dx) + 2):
+        x = minx + col * dx
+        yoff = dy / 2 if col % 2 else 0.0
+        for row in range(int((maxy - miny) / dy) + 2):
+            y = miny + row * dy + yoff
+            polys.append(Polygon(unit + [x, y]))
+    return gpd.GeoSeries(polys)
+
+
+def _ramp(values, start, end):
+    """Linear 0..1 ramp: 1 at `start`, 0 at `end` (works for increasing or decreasing)."""
+    values = np.asarray(values, dtype=float)
+    return np.clip((values - end) / (start - end), 0.0, 1.0)
+
+
+# --------------------------------------------------------------------------------------
+# terrain
+# --------------------------------------------------------------------------------------
+def _terrain(dem_path: Path, crs_utm: str):
+    """Reproject the DSM to UTM 30 m and derive a ground-surface approximation.
+
+    Copernicus GLO-30 is a surface model (includes buildings/trees). A grey opening
+    (min then max filter, ~210 m) followed by Gaussian smoothing approximates bare ground;
+    DSM - ground approximates above-ground object height (nDSM).
+    """
+    with rasterio.open(dem_path) as src:
+        transform, width, height = calculate_default_transform(
+            src.crs, crs_utm, src.width, src.height, *src.bounds, resolution=30)
+        dsm = np.full((height, width), np.nan, dtype="float32")
+        reproject(rasterio.band(src, 1), dsm, src_transform=src.transform, src_crs=src.crs,
+                  dst_transform=transform, dst_crs=crs_utm, resampling=Resampling.bilinear,
+                  dst_nodata=np.nan)
+    fill = np.nanmedian(dsm)
+    dsm_filled = np.where(np.isnan(dsm), fill, dsm)
+    ground = ndimage.grey_opening(dsm_filled, size=(7, 7))
+    ground = ndimage.gaussian_filter(ground, sigma=2)
+    gy, gx = np.gradient(ground, 30.0)
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    ndsm = np.clip(dsm_filled - ground, 0, None)
+    return {"dsm": dsm_filled, "ground": ground, "slope": slope, "ndsm": ndsm,
+            "transform": transform, "shape": (height, width)}
+
+
+def _sample(raster: np.ndarray, transform, xs, ys) -> np.ndarray:
+    cols, rows = ~transform * (np.asarray(xs), np.asarray(ys))
+    rows = np.clip(rows.astype(int), 0, raster.shape[0] - 1)
+    cols = np.clip(cols.astype(int), 0, raster.shape[1] - 1)
+    return raster[rows, cols]
+
+
+# --------------------------------------------------------------------------------------
+# main
+# --------------------------------------------------------------------------------------
+def derive_all(city_id: str) -> None:
+    city = load_city(city_id)
+    raw, out = raw_dir(city_id), processed_dir(city_id)
+    utm = city["projected_crs"]
+    bbox_poly = box(*city["bbox"])
+    bbox_utm = gpd.GeoSeries([bbox_poly], crs=WGS84).to_crs(utm).iloc[0]
+
+    terrain = _terrain(raw / "dem_copernicus_glo30.tif", utm)
+    tr = terrain["transform"]
+
+    # ---------------- water, river ----------------
+    water = gpd.read_parquet(out / "osm_water.parquet")
+    water = water[water.geometry.notna()].to_crs(utm)
+    names = city["rivers"][0]["match_names"]
+    name_cols = [c for c in ("name", "name_en", "name_hi") if c in water.columns]
+    is_river_name = np.zeros(len(water), dtype=bool)
+    for col in name_cols:
+        is_river_name |= water[col].fillna("").str.contains("|".join(names), case=False).values
+    river_polys = water[is_river_name & water.geom_type.isin(["Polygon", "MultiPolygon"])]
+    if river_polys.empty:  # fall back to the largest water polygon in the study area
+        polys = water[water.geom_type.isin(["Polygon", "MultiPolygon"])]
+        river_polys = polys.loc[[polys.area.idxmax()]]
+    river_geom = shapely.union_all(river_polys.geometry.values)
+    river_geom_clip = river_geom.intersection(bbox_utm.buffer(2000))
+    river_mask = rfeatures.rasterize([(river_geom_clip, 1)], out_shape=terrain["shape"],
+                                     transform=tr, fill=0).astype(bool)
+    river_level = float(np.percentile(terrain["dsm"][river_mask], 10)) if river_mask.any() else \
+        float(np.percentile(terrain["ground"], 2))
+    log.info("Ganga reference water level from DSM (p10 inside river polygon): %.1f m", river_level)
+    drains = water[water.get("waterway").isin(["drain", "canal", "ditch", "stream"])] \
+        if "waterway" in water.columns else water.iloc[0:0]
+
+    # ---------------- buildings ----------------
+    bld = _read_geoparquet(raw / "overture_buildings.parquet")
+    bld = bld[bld.geometry.notna() & bld.geom_type.isin(["Polygon", "MultiPolygon"])]
+    if "is_underground" in bld.columns:
+        bld = bld[bld["is_underground"] != True]  # noqa: E712
+    bld = bld.reset_index(drop=True)
+    bld_utm = bld.to_crs(utm)
+    area = bld_utm.area.values
+    cent = bld_utm.geometry.centroid
+    ndsm_at = _sample(terrain["ndsm"], tr, cent.x.values, cent.y.values)
+
+    height = np.full(len(bld), np.nan)
+    source = np.array(["dsm_estimate"] * len(bld), dtype=object)
+    tag_h = pd.to_numeric(bld.get("height"), errors="coerce").values
+    tag_f = pd.to_numeric(bld.get("num_floors"), errors="coerce").values
+    has_h, has_f = ~np.isnan(tag_h), ~np.isnan(tag_f)
+    height[has_h] = tag_h[has_h]
+    source[has_h] = "tagged_height"
+    use_f = ~has_h & has_f
+    height[use_f] = tag_f[use_f] * FLOOR_HEIGHT_M
+    source[use_f] = "tagged_floors"
+    est = np.isnan(height)
+    floors_est = np.clip(np.round(ndsm_at[est] / FLOOR_HEIGHT_M), 1, 12)
+    height[est] = floors_est * FLOOR_HEIGHT_M
+    floors = np.where(has_f, tag_f, np.maximum(1, np.round(height / FLOOR_HEIGHT_M)))
+
+    bld_out = gpd.GeoDataFrame({
+        "building_id": np.arange(len(bld), dtype=np.int64),
+        "overture_id": bld["id"].values,
+        "name": bld.get("name"),
+        "class": bld.get("class"),
+        "subtype": bld.get("subtype"),
+        "height_m": np.round(height, 1),
+        "floors": floors.astype(int),
+        "height_source": source,
+        "footprint_m2": np.round(area, 1),
+        "source_dataset": bld.get("source_dataset"),
+        "source_record_id": bld.get("source_record_id"),
+    }, geometry=bld.geometry.values, crs=WGS84)
+    log.info("Buildings: %s | height sources %s | median est. height %.1f m", len(bld_out),
+             pd.Series(source).value_counts().to_dict(), float(np.median(height[est])) if est.any() else -1)
+
+    # ---------------- zones (hex grid) ----------------
+    radius = city["analysis"]["zone_hex_radius_m"]
+    hexes = _hex_grid(bbox_utm.bounds, radius)
+    hexes = hexes[hexes.centroid.within(bbox_utm)].reset_index(drop=True)
+    zones = gpd.GeoDataFrame({"zone_id": np.arange(len(hexes), dtype=np.int64)}, geometry=hexes, crs=utm)
+    zc = zones.geometry.centroid
+    zones["zone_area_m2"] = zones.area
+
+    labels = rfeatures.rasterize(((g, i + 1) for i, g in enumerate(zones.geometry)),
+                                 out_shape=terrain["shape"], transform=tr, fill=0, dtype="int32")
+    flat = labels.ravel()
+    valid = flat > 0
+    px = pd.DataFrame({"z": flat[valid] - 1, "ground": terrain["ground"].ravel()[valid],
+                       "slope": terrain["slope"].ravel()[valid]})
+    agg = px.groupby("z").agg(elev=("ground", "mean"), elev_min=("ground", "min"), slope=("slope", "mean"))
+    agg = agg.reindex(zones.zone_id)
+    # zones smaller than a pixel footprint fall back to point samples
+    missing = agg["elev"].isna().values
+    if missing.any():
+        agg.loc[missing, "elev"] = _sample(terrain["ground"], tr, zc.x.values[missing], zc.y.values[missing])
+        agg.loc[missing, "elev_min"] = agg.loc[missing, "elev"]
+        agg.loc[missing, "slope"] = _sample(terrain["slope"], tr, zc.x.values[missing], zc.y.values[missing])
+    zones["elev_m"] = agg["elev"].values.round(2)
+    zones["elev_min_m"] = agg["elev_min"].values.round(2)
+    zones["slope_deg"] = agg["slope"].values.round(3)
+
+    tree = cKDTree(np.c_[zc.x.values, zc.y.values])
+    neigh = tree.query_ball_point(np.c_[zc.x.values, zc.y.values], r=city["analysis"]["tpi_radius_m"])
+    elev = zones["elev_m"].values
+    zones["rel_elev_m"] = np.round([elev[i] - elev[n].mean() for i, n in enumerate(neigh)], 2)
+    zones["height_above_river_m"] = np.round(elev - river_level, 2)
+    zones["dist_river_m"] = np.round(zc.distance(river_geom).values, 0)
+    water_union = shapely.union_all(water.geometry.values)
+    zones["dist_water_m"] = np.round(zc.distance(water_union).values, 0)
+
+    # drainage density within 500 m of the zone centroid (km of mapped drains per km2)
+    if len(drains):
+        drain_lines = drains.geometry.boundary.where(drains.geom_type.str.contains("Polygon"), drains.geometry)
+        drain_union = shapely.union_all(drain_lines.values)
+        buf = zc.buffer(500)
+        zones["drain_km_per_km2"] = np.round(
+            buf.intersection(drain_union).length.values / 1000 / (math.pi * 0.25), 3)
+    else:
+        zones["drain_km_per_km2"] = 0.0
+
+    # building coverage (impervious proxy) and volume
+    bjoin = gpd.sjoin(gpd.GeoDataFrame({"b": bld_out.index, "area": area,
+                                        "vol": area * bld_out["floors"].values},
+                                       geometry=cent.values, crs=utm),
+                      zones[["zone_id", "geometry"]], predicate="within", how="inner")
+    cov = bjoin.groupby("zone_id").agg(b_area=("area", "sum"), b_count=("b", "count"))
+    zones = zones.merge(cov, left_on="zone_id", right_index=True, how="left")
+    zones[["b_area", "b_count"]] = zones[["b_area", "b_count"]].fillna(0)
+    zones["building_count"] = zones.pop("b_count").astype(int)
+    zones["building_coverage"] = np.round(np.clip(zones.pop("b_area") / zones["zone_area_m2"], 0, 1), 3)
+    bld_out["zone_id"] = -1
+    bld_out.loc[bjoin["b"].values, "zone_id"] = bjoin["zone_id"].values
+
+    # ---------------- population (dasymetric disaggregation of WorldPop 2020 1 km) ----------
+    zones, bld_out, pop_meta = _population(city, raw, zones, bld_out, bld_utm, cent, utm)
+
+    # ---------------- flood susceptibility (relative index) ----------------
+    zones["f_depression"] = _ramp(zones["rel_elev_m"], -2.5, 1.5)
+    zones["f_low_height"] = _ramp(zones["height_above_river_m"], 3.0, 12.0)
+    zones["f_river"] = np.exp(-zones["dist_river_m"].values / 1000.0)
+    zones["f_flat"] = _ramp(zones["slope_deg"], 0.3, 2.0)
+    zones["f_impervious"] = np.clip(zones["building_coverage"] / 0.6, 0, 1)
+    zones["f_drainage_gap"] = 1 - np.clip(zones["drain_km_per_km2"] / 4.0, 0, 1)
+    zones["f_water"] = np.exp(-zones["dist_water_m"].values / 300.0)
+    zones["flood_index"] = np.round(100 * sum(zones[k] * w for k, w in FLOOD_WEIGHTS.items()), 1)
+    zones.loc[zones.geometry.centroid.within(river_geom), "flood_index"] = 100.0  # river channel
+    p50, p75, p90 = np.percentile(zones["flood_index"], [50, 75, 90])
+    zones["flood_class"] = np.select(
+        [zones["flood_index"] >= p90, zones["flood_index"] >= p75, zones["flood_index"] >= p50],
+        ["very_high", "high", "moderate"], default="low")
+    zones["in_river_channel"] = zones.geometry.centroid.within(river_geom).values
+    for k in FLOOD_WEIGHTS:
+        zones[k] = zones[k].round(3)
+
+    # ---------------- roads, facilities, accessibility ----------------
+    graph = ox.load_graphml(out / "roads_drive.graphml")
+    roads, graph = _roads(graph, zones, utm)
+    facilities = _facilities(out, graph, utm)
+    zones = _accessibility(zones, graph, facilities, utm)
+
+    # ---------------- names ----------------
+    zones, areas = _names(raw, out, zones, utm)
+
+    # ---------------- persist ----------------
+    zones_wgs = zones.to_crs(WGS84)
+    cz = zones_wgs.geometry.centroid
+    zones_wgs["lon"], zones_wgs["lat"] = cz.x.round(6), cz.y.round(6)
+    zones_wgs.to_parquet(out / "zones.parquet")
+    areas.to_parquet(out / "areas.parquet")
+    bld_out.to_parquet(out / "buildings.parquet")
+    roads.to_parquet(out / "roads.parquet")
+    facilities.to_parquet(out / "facilities.parquet")
+    ox.save_graphml(graph, out / "roads_drive_annotated.graphml")
+
+    meta = {
+        "river_reference_level_m": round(river_level, 2),
+        "flood_class_breaks": {"p50": round(float(p50), 1), "p75": round(float(p75), 1), "p90": round(float(p90), 1)},
+        "flood_weights": FLOOD_WEIGHTS,
+        "access_types": ACCESS_TYPES,
+        "zone_count": int(len(zones)),
+        "zone_hex_radius_m": radius,
+        "population": pop_meta,
+        "building_height_sources": pd.Series(source).value_counts().to_dict(),
+    }
+    (out / "derive_meta.json").write_text(json.dumps(meta, indent=2, default=float))
+    log.info("Derived %s zones, %s buildings, %s road segments, %s facilities",
+             len(zones), len(bld_out), len(roads), len(facilities))
+
+
+def _population(city, raw: Path, zones, bld_out, bld_utm, cent, utm):
+    years = city["sources"]["worldpop_1km_years"]
+    cells = None
+    for year in years:
+        path = raw / f"worldpop_{year}_unconstrained_1km.tif"
+        with rasterio.open(path) as src:
+            arr = src.read(1, masked=True).filled(0).astype(float)
+            arr[arr < 0] = 0
+            if cells is None:
+                rows, cols = np.indices(arr.shape)
+                geoms = []
+                for r, c in zip(rows.ravel(), cols.ravel()):
+                    x0, y0 = src.transform * (c, r)
+                    x1, y1 = src.transform * (c + 1, r + 1)
+                    geoms.append(box(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
+                cells = gpd.GeoDataFrame({"cell_id": np.arange(arr.size)}, geometry=geoms, crs=src.crs)
+            cells[f"pop_{year}"] = arr.ravel()
+    study = box(*city["bbox"])
+    cells = cells[cells.intersects(study)].copy()
+    cells["frac_in_study"] = (cells.to_crs(utm).intersection(
+        gpd.GeoSeries([study], crs=WGS84).to_crs(utm).iloc[0]).area / cells.to_crs(utm).area).round(4)
+    cells.to_parquet(processed_dir(city["id"]) / "pop_history.parquet")
+
+    latest = f"pop_{max(years)}"
+    cells_utm = cells.to_crs(utm)
+    # building weights: footprint area x floors x residential weight
+    cls = bld_out["class"].where(bld_out["class"].notna(), None)
+    resw = np.array([RESIDENTIAL_WEIGHT.get(c, 0.5) for c in cls])
+    weight = bld_out["footprint_m2"].values * bld_out["floors"].values * resw
+    bcell = gpd.sjoin(gpd.GeoDataFrame({"b": np.arange(len(bld_out)), "w": weight},
+                                       geometry=cent.values, crs=utm),
+                      cells_utm[["cell_id", latest, "geometry"]], predicate="within", how="inner")
+    wsum = bcell.groupby("cell_id")["w"].transform("sum")
+    bcell["pop"] = np.where(wsum > 0, bcell[latest] * bcell["w"] / wsum, 0)
+    bld_out["population_est"] = 0.0
+    bld_out.loc[bcell["b"].values, "population_est"] = bcell["pop"].values.round(2)
+
+    # cells with population but no buildings: spread by area overlap
+    with_b = set(bcell.loc[bcell["w"] > 0, "cell_id"])
+    leftovers = cells_utm[~cells_utm["cell_id"].isin(with_b) & (cells_utm[latest] > 0)]
+    zones["population"] = 0.0
+    zpop = bld_out[bld_out["zone_id"] >= 0].groupby("zone_id")["population_est"].sum()
+    zones.loc[zpop.index, "population"] = zpop.values
+    if len(leftovers):
+        inter = gpd.overlay(zones[["zone_id", "geometry"]], leftovers[["cell_id", latest, "geometry"]],
+                            how="intersection", keep_geom_type=True)
+        inter["share"] = inter.area / 1e6 * inter[latest]  # 1 km2 cells
+        add = inter.groupby("zone_id")["share"].sum()
+        zones.loc[zones.zone_id.isin(add.index), "population"] += add.reindex(
+            zones.loc[zones.zone_id.isin(add.index), "zone_id"]).values
+    zones["population"] = zones["population"].round(1)
+    zones["pop_density_km2"] = (zones["population"] / (zones["zone_area_m2"] / 1e6)).round(0)
+    meta = {
+        "method": "WorldPop 1 km (unconstrained, top-down) disaggregated to Overture building "
+                  "footprints weighted by footprint area x floors x residential class weight",
+        "reference_year": max(years),
+        "study_area_total": round(float(zones["population"].sum())),
+        "worldpop_cells_total_weighted": round(float((cells[latest] * cells["frac_in_study"]).sum())),
+        "history_totals": {str(y): round(float((cells[f"pop_{y}"] * cells["frac_in_study"]).sum()))
+                           for y in years},
+    }
+    return zones, bld_out, meta
+
+
+def _roads(graph: nx.MultiDiGraph, zones, utm):
+    """Undirected display segments + synthetic-traffic attributes on the directed graph."""
+    log.info("Computing approximate edge betweenness (k=300) for the synthetic traffic model...")
+    simple = nx.DiGraph()
+    for u, v, data in graph.edges(data=True):
+        w = data.get("travel_time", 1.0)
+        if not simple.has_edge(u, v) or simple[u][v]["w"] > w:
+            simple.add_edge(u, v, w=w)
+    btw = nx.edge_betweenness_centrality(simple, k=min(300, simple.number_of_nodes()),
+                                         weight="w", seed=42, normalized=True)
+    bmax = max(btw.values()) or 1.0
+
+    edges = ox.graph_to_gdfs(graph, nodes=False).reset_index()
+    edges["segment_key"] = [f"{min(u, v)}-{max(u, v)}-{k}" for u, v, k in zip(edges.u, edges.v, edges.key)]
+    edges["btw"] = [btw.get((u, v), 0.0) / bmax for u, v in zip(edges.u, edges.v)]
+    seg_ids = {k: i for i, k in enumerate(pd.unique(edges["segment_key"]))}
+    edges["segment_id"] = edges["segment_key"].map(seg_ids).astype(np.int64)
+    for (u, v, k), sid, b in zip(zip(edges.u, edges.v, edges.key), edges.segment_id, edges.btw):
+        graph[u][v][k]["segment_id"] = int(sid)
+        graph[u][v][k]["btw"] = float(round(b, 5))
+
+    def first(val):
+        return val[0] if isinstance(val, list) else val
+
+    seg = edges.sort_values("btw", ascending=False).drop_duplicates("segment_id")
+    seg_utm = seg.to_crs(utm)
+    mid = seg_utm.geometry.interpolate(0.5, normalized=True)
+    zjoin = gpd.sjoin_nearest(gpd.GeoDataFrame({"segment_id": seg.segment_id.values}, geometry=mid.values, crs=utm),
+                              zones[["zone_id", "building_coverage", "geometry"]], how="left")
+    zjoin = zjoin.drop_duplicates("segment_id").set_index("segment_id")
+    oneway = seg.groupby("segment_id").size()  # 1 row per segment after dedupe; use graph instead
+    directions = edges.groupby("segment_id").size()
+    roads = gpd.GeoDataFrame({
+        "segment_id": seg.segment_id.values,
+        "u": seg.u.values, "v": seg.v.values, "key": seg.key.values,
+        "osm_way_id": [str(first(x)) for x in seg.get("osmid")],
+        "name": [first(x) if isinstance(first(x), str) else None for x in seg.get("name", pd.Series([None] * len(seg)))],
+        "highway": [first(x) for x in seg.highway],
+        "lanes": [first(x) for x in seg.get("lanes", pd.Series([None] * len(seg)))],
+        "oneway": (directions.reindex(seg.segment_id).values == 1),
+        "bridge": [first(x) == "yes" for x in seg.get("bridge", pd.Series([None] * len(seg)))],
+        "length_m": seg.length.round(1).values,
+        "speed_kph": seg.speed_kph.values,
+        "travel_time_s": seg.travel_time.round(1).values,
+        "btw": seg.btw.round(5).values,
+        "zone_id": zjoin.reindex(seg.segment_id)["zone_id"].values,
+        "context_coverage": zjoin.reindex(seg.segment_id)["building_coverage"].values,
+    }, geometry=seg.geometry.values, crs=WGS84)
+    del oneway
+    return roads, graph
+
+
+def _facilities(out: Path, graph, utm) -> gpd.GeoDataFrame:
+    fac = gpd.read_parquet(out / "osm_facilities.parquet")
+    fac = fac[fac.geometry.notna()].copy()
+    amen = fac["amenity"] if "amenity" in fac.columns else pd.Series([None] * len(fac), index=fac.index)
+    hc = fac["healthcare"] if "healthcare" in fac.columns else pd.Series([None] * len(fac), index=fac.index)
+    fac["type"] = amen.map(FACILITY_TYPES).fillna(hc.map(FACILITY_TYPES))
+    fac = fac[fac["type"].notna()].copy()
+    fac_utm = fac.to_crs(utm)
+    pts = fac_utm.geometry.representative_point()
+    fac_utm = fac_utm.set_geometry(pts)
+    # de-duplicate the same facility mapped as node + area (same type, same name or <60 m)
+    fac_utm["name_key"] = fac_utm.get("name", pd.Series([""] * len(fac_utm))).fillna("").str.lower().str.strip()
+    keep, seen = [], []
+    for idx, row in fac_utm.sort_values("osm_id").iterrows():
+        dup = False
+        for t, nk, g in seen:
+            if t == row["type"] and g.distance(row.geometry) < (250 if nk and nk == row["name_key"] else 60):
+                dup = True
+                break
+        if not dup:
+            keep.append(idx)
+            seen.append((row["type"], row["name_key"], row.geometry))
+    fac_utm = fac_utm.loc[keep]
+    nodes = ox.graph_to_gdfs(graph, edges=False).to_crs(utm)
+    ntree = cKDTree(np.c_[nodes.geometry.x.values, nodes.geometry.y.values])
+    dist, idx = ntree.query(np.c_[fac_utm.geometry.x.values, fac_utm.geometry.y.values])
+    fac_utm["node"] = nodes.index.values[idx]
+    fac_utm["snap_dist_m"] = dist.round(1)
+    fac_wgs = fac_utm.drop(columns=["name_key"]).to_crs(WGS84).reset_index(drop=True)
+    fac_wgs.insert(0, "facility_id", np.arange(len(fac_wgs), dtype=np.int64))
+    log.info("Facilities by type: %s", fac_wgs["type"].value_counts().to_dict())
+    return fac_wgs
+
+
+def _accessibility(zones, graph, facilities, utm):
+    nodes = ox.graph_to_gdfs(graph, edges=False).to_crs(utm)
+    ntree = cKDTree(np.c_[nodes.geometry.x.values, nodes.geometry.y.values])
+    zc = zones.geometry.centroid
+    dist, idx = ntree.query(np.c_[zc.x.values, zc.y.values])
+    zones["node"] = nodes.index.values[idx]
+    zones["node_dist_m"] = dist.round(1)
+    connector_min = dist / (ACCESS_SPEED_KPH * 1000 / 60)
+    rev = graph.reverse(copy=False)
+    for ftype, spec in ACCESS_TYPES.items():
+        srcs = set(facilities.loc[facilities["type"] == ftype, "node"])
+        if not srcs:
+            zones[f"access_{ftype}_min"] = np.nan
+            zones[f"access_{ftype}_m"] = np.nan
+            continue
+        tt = nx.multi_source_dijkstra_path_length(rev, srcs, weight="travel_time")
+        dd = nx.multi_source_dijkstra_path_length(rev, srcs, weight="length")
+        zones[f"access_{ftype}_min"] = np.round(
+            np.array([tt.get(n, np.nan) for n in zones["node"]]) / 60 + connector_min, 2)
+        zones[f"access_{ftype}_m"] = np.round(np.array([dd.get(n, np.nan) for n in zones["node"]]) + dist, 0)
+    return zones
+
+
+def _names(raw: Path, out: Path, zones, utm):
+    """Label zones with the Overture/OSM neighbourhood they fall in (or the nearest name)."""
+    named: List[gpd.GeoDataFrame] = []
+    area_path = raw / "overture_division_area.parquet"
+    if area_path.exists():
+        da = _read_geoparquet(area_path)
+        da = da[da["name"].notna() & da["subtype"].isin(["neighborhood", "microhood", "macrohood", "locality"])]
+        if len(da):
+            named.append(da[["name", "subtype", "geometry"]].assign(kind="area"))
+    pts: List[gpd.GeoDataFrame] = []
+    div_path = raw / "overture_division.parquet"
+    if div_path.exists():
+        dv = _read_geoparquet(div_path)
+        dv = dv[dv["name"].notna() & dv["subtype"].isin(["neighborhood", "microhood", "macrohood", "locality"])]
+        pts.append(dv[["name", "subtype", "geometry"]])
+    places_path = out / "osm_places.parquet"
+    if places_path.exists():
+        pl = gpd.read_parquet(places_path)
+        name_col = "name_en" if "name_en" in pl.columns else "name"
+        pl = pl[pl[name_col].notna() if name_col in pl.columns else []]
+        if len(pl):
+            pl = pl.assign(name=pl[name_col].fillna(pl.get("name")),
+                           subtype=pl.get("place").fillna(pl.get("landuse")))
+            pts.append(pl[["name", "subtype", "geometry"]])
+    zc = gpd.GeoDataFrame(zones[["zone_id"]], geometry=zones.geometry.centroid, crs=utm)
+    zones["area_name"] = None
+    zones["name_method"] = None
+    if named:
+        polys = pd.concat(named).to_crs(utm)
+        polys = polys.assign(rank=polys["subtype"].map({"microhood": 0, "neighborhood": 1, "macrohood": 2, "locality": 3}))
+        hit = gpd.sjoin(zc, polys, predicate="within").sort_values("rank").drop_duplicates("zone_id")
+        zones.loc[zones.zone_id.isin(hit.zone_id), "area_name"] = hit.set_index("zone_id").reindex(
+            zones.loc[zones.zone_id.isin(hit.zone_id), "zone_id"])["name"].values
+        zones.loc[zones.zone_id.isin(hit.zone_id), "name_method"] = "within_area"
+    if pts:
+        p = pd.concat(pts).to_crs(utm)
+        p = p.set_geometry(p.geometry.representative_point())
+        p = p.drop_duplicates("name")
+        miss = zones["area_name"].isna()
+        if miss.any() and len(p):
+            tree = cKDTree(np.c_[p.geometry.x.values, p.geometry.y.values])
+            d, i = tree.query(np.c_[zc.geometry.x.values[miss], zc.geometry.y.values[miss]])
+            near = d < 1500
+            vals = np.where(near, p["name"].values[i], None)
+            zones.loc[miss, "area_name"] = vals
+            zones.loc[miss, "name_method"] = np.where(near, "nearest_place_point", None)
+    zones["area_name"] = zones["area_name"].fillna("Unnamed area")
+    # aggregate named areas
+    grp = zones.groupby("area_name")
+    areas = grp.agg(zones=("zone_id", "count"), population=("population", "sum"),
+                    flood_index_mean=("flood_index", "mean"), building_count=("building_count", "sum"))
+    for col in [c for c in zones.columns if c.startswith("access_") and c.endswith("_min")]:
+        areas[f"{col}_popw"] = grp.apply(
+            lambda g, c=col: np.average(g[c].fillna(g[c].max()), weights=g["population"] + 1e-6))
+    geom = zones.dissolve("area_name").geometry
+    areas = gpd.GeoDataFrame(areas.reset_index(), geometry=geom.reindex(areas.index).values, crs=utm).to_crs(WGS84)
+    areas = areas.round(3)
+    log.info("Named areas: %s (zones unnamed: %s)", len(areas), int((zones["area_name"] == "Unnamed area").sum()))
+    return zones, areas
