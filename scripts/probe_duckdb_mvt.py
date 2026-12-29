@@ -12,7 +12,7 @@ for name in ("ST_AsMVT", "ST_AsMVTGeom", "ST_TileEnvelope"):
         print(name, r[0], r[1], "->", r[2])
 blob = con.execute("""
     SELECT ST_AsMVT({'geometry': ST_AsMVTGeom(g, ST_Extent(ST_TileEnvelope(14, 12077, 6985)), 4096, 64, true),
-                     'id': 7, 'h': 12.5}, 'buildings', 4096, 'geometry', 'id')
+                     'id': 7::BIGINT, 'h': 12.5::DOUBLE}, 'buildings', 4096, 'geometry', 'id')
     FROM (SELECT ST_Buffer(ST_Centroid(ST_TileEnvelope(14, 12077, 6985)), 50) AS g)
 """).fetchone()[0]
 decoded = mapbox_vector_tile.decode(blob)
