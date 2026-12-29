@@ -1,0 +1,2 @@
+extensions loaded 2.5 s
+mvt functions: [('ST_AsMVTGeom',), ('ST_AsMVT',), ('ST_TileEnvelope',)]
