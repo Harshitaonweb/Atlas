@@ -29,7 +29,10 @@ class SpatialStore:
                 f"Spatial database {path} not found. Build it with: cd backend && python -m pipeline --steps all")
         self.path = path
         self._con = duckdb.connect(str(path), read_only=True)
-        self._con.execute("LOAD spatial;")
+        try:
+            self._con.execute("LOAD spatial;")
+        except duckdb.Error:  # fresh machine/container: fetch the extension once
+            self._con.execute("INSTALL spatial; LOAD spatial;")
         self._local = threading.local()
 
     def _cursor(self):

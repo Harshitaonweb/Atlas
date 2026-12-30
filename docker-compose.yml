@@ -1,0 +1,32 @@
+# ATLAS local deployment. Build the city data first (cd backend && python -m pipeline --steps all),
+# then: docker compose up --build   -> http://localhost:8080
+# The 'postgis' profile starts PostgreSQL + PostGIS for scripts/load_postgis.py:
+#   docker compose --profile postgis up -d postgis
+services:
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    env_file:
+      - path: backend/.env
+        required: false
+    environment:
+      DATA_DIR: /app/data
+      CORS_ORIGINS: http://localhost:8080
+    volumes:
+      - ./data:/app/data
+    ports: ["8000:8000"]
+  web:
+    build: { context: ., dockerfile: frontend/Dockerfile }
+    depends_on: [api]
+    ports: ["8080:80"]
+  postgis:
+    profiles: [postgis]
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: atlas
+      POSTGRES_PASSWORD: atlas   # local development only; use a secret for any shared deployment
+      POSTGRES_DB: atlas
+    ports: ["5433:5432"]
+    volumes:
+      - atlas_pgdata:/var/lib/postgresql/data
+volumes:
+  atlas_pgdata:
