@@ -147,9 +147,10 @@ export default function MapCanvas({ city }: { city: CityConfig }) {
   useEffect(() => {
     if (!map) return;
     for (const id of prev.current.closed) map.removeFeatureState({ source: 'atlas', sourceLayer: 'roads', id }, 'closed');
-    for (const id of s.closureIds) map.setFeatureState({ source: 'atlas', sourceLayer: 'roads', id }, { closed: true });
-    prev.current.closed = s.closureIds;
-  }, [map, s.closureIds]);
+    const ids = s.module === 'simulation' ? s.closureIds : [];  // the selection persists, the highlight is Lab-only
+    for (const id of ids) map.setFeatureState({ source: 'atlas', sourceLayer: 'roads', id }, { closed: true });
+    prev.current.closed = ids;
+  }, [map, s.closureIds, s.module]);
 
   // ------------------------------------------------------------------ selection highlight
   useEffect(() => {
