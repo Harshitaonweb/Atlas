@@ -48,11 +48,12 @@ ACCESS_TYPES = {
 }
 ACCESS_SPEED_KPH = 15.0  # zone centroid -> nearest road node connector speed
 
-# Flood susceptibility weights (sum to 1). Expert-judgement weights, not calibrated.
-FLOOD_WEIGHTS = {
-    "f_depression": 0.30, "f_low_height": 0.20, "f_river": 0.12, "f_flat": 0.08,
-    "f_impervious": 0.15, "f_drainage_gap": 0.10, "f_water": 0.05,
-}
+# Flood susceptibility weights. Two hazards are scored separately (expert-judgement weights,
+# not calibrated): river (fluvial) flooding and rainfall waterlogging (pluvial).
+FLUVIAL_WEIGHTS = {"f_low_height": 0.50, "f_river": 0.35, "f_flat": 0.15}
+PLUVIAL_WEIGHTS = {"f_depression": 0.45, "f_impervious": 0.25, "f_drainage_gap": 0.15, "f_flat": 0.10,
+                   "f_water": 0.05}
+DEFAULT_FLOORS = 2  # assumed storeys for buildings without height/floor tags
 
 RESIDENTIAL_WEIGHT = {  # dasymetric weights by Overture building class
     None: 1.0, "residential": 1.0, "house": 1.0, "apartments": 1.0, "detached": 1.0,
@@ -182,10 +183,9 @@ def derive_all(city_id: str) -> None:
     bld_utm = bld.to_crs(utm)
     area = bld_utm.area.values
     cent = bld_utm.geometry.centroid
-    ndsm_at = _sample(terrain["ndsm"], tr, cent.x.values, cent.y.values)
 
     height = np.full(len(bld), np.nan)
-    source = np.array(["dsm_estimate"] * len(bld), dtype=object)
+    source = np.array(["assumed_default"] * len(bld), dtype=object)
     tag_h = pd.to_numeric(bld.get("height"), errors="coerce").values
     tag_f = pd.to_numeric(bld.get("num_floors"), errors="coerce").values
     has_h, has_f = ~np.isnan(tag_h), ~np.isnan(tag_f)
@@ -195,8 +195,7 @@ def derive_all(city_id: str) -> None:
     height[use_f] = tag_f[use_f] * FLOOR_HEIGHT_M
     source[use_f] = "tagged_floors"
     est = np.isnan(height)
-    floors_est = np.clip(np.round(ndsm_at[est] / FLOOR_HEIGHT_M), 1, 12)
-    height[est] = floors_est * FLOOR_HEIGHT_M
+    height[est] = DEFAULT_FLOORS * FLOOR_HEIGHT_M
     floors = np.where(has_f, tag_f, np.maximum(1, np.round(height / FLOOR_HEIGHT_M)))
 
     bld_out = gpd.GeoDataFrame({
@@ -212,8 +211,7 @@ def derive_all(city_id: str) -> None:
         "source_dataset": bld.get("source_dataset"),
         "source_record_id": bld.get("source_record_id"),
     }, geometry=bld.geometry.values, crs=WGS84)
-    log.info("Buildings: %s | height sources %s | median est. height %.1f m", len(bld_out),
-             pd.Series(source).value_counts().to_dict(), float(np.median(height[est])) if est.any() else -1)
+    log.info("Buildings: %s | height sources %s", len(bld_out), pd.Series(source).value_counts().to_dict())
 
     # ---------------- zones (hex grid) ----------------
     radius = city["analysis"]["zone_hex_radius_m"]
@@ -284,14 +282,18 @@ def derive_all(city_id: str) -> None:
     zones["f_impervious"] = np.clip(zones["building_coverage"] / 0.6, 0, 1)
     zones["f_drainage_gap"] = 1 - np.clip(zones["drain_km_per_km2"] / 4.0, 0, 1)
     zones["f_water"] = np.exp(-zones["dist_water_m"].values / 300.0)
-    zones["flood_index"] = np.round(100 * sum(zones[k] * w for k, w in FLOOD_WEIGHTS.items()), 1)
-    zones.loc[zones.geometry.centroid.within(river_geom), "flood_index"] = 100.0  # river channel
-    p50, p75, p90 = np.percentile(zones["flood_index"], [50, 75, 90])
+    river_channel = zones.geometry.centroid.within(river_geom).values
+    zones["in_river_channel"] = river_channel
+    zones["fluvial_index"] = np.round(100 * sum(zones[k] * w for k, w in FLUVIAL_WEIGHTS.items()), 1)
+    zones["pluvial_index"] = np.round(100 * sum(zones[k] * w for k, w in PLUVIAL_WEIGHTS.items()), 1)
+    zones["flood_index"] = np.maximum(zones["fluvial_index"], zones["pluvial_index"])
+    zones["dominant_hazard"] = np.where(zones["fluvial_index"] >= zones["pluvial_index"], "river", "rainfall")
+    land = ~river_channel
+    p50, p75, p90 = np.percentile(zones.loc[land, "flood_index"], [50, 75, 90])
     zones["flood_class"] = np.select(
-        [zones["flood_index"] >= p90, zones["flood_index"] >= p75, zones["flood_index"] >= p50],
-        ["very_high", "high", "moderate"], default="low")
-    zones["in_river_channel"] = zones.geometry.centroid.within(river_geom).values
-    for k in FLOOD_WEIGHTS:
+        [~land, zones["flood_index"] >= p90, zones["flood_index"] >= p75, zones["flood_index"] >= p50],
+        ["river_channel", "very_high", "high", "moderate"], default="low")
+    for k in sorted(set(FLUVIAL_WEIGHTS) | set(PLUVIAL_WEIGHTS)):
         zones[k] = zones[k].round(3)
 
     # ---------------- roads, facilities, accessibility ----------------
@@ -317,7 +319,8 @@ def derive_all(city_id: str) -> None:
     meta = {
         "river_reference_level_m": round(river_level, 2),
         "flood_class_breaks": {"p50": round(float(p50), 1), "p75": round(float(p75), 1), "p90": round(float(p90), 1)},
-        "flood_weights": FLOOD_WEIGHTS,
+        "flood_weights": {"fluvial": FLUVIAL_WEIGHTS, "pluvial": PLUVIAL_WEIGHTS},
+        "flood_classing": "percentiles of max(fluvial, pluvial) over land zones (river channel excluded)",
         "access_types": ACCESS_TYPES,
         "zone_count": int(len(zones)),
         "zone_hex_radius_m": radius,
@@ -358,24 +361,26 @@ def _population(city, raw: Path, zones, bld_out, bld_utm, cent, utm):
     cls = bld_out["class"].where(bld_out["class"].notna(), None)
     resw = np.array([RESIDENTIAL_WEIGHT.get(c, 0.5) for c in cls])
     weight = bld_out["footprint_m2"].values * bld_out["floors"].values * resw
+    cells_utm["pop_eff"] = cells_utm[latest] * cells_utm["frac_in_study"]
     bcell = gpd.sjoin(gpd.GeoDataFrame({"b": np.arange(len(bld_out)), "w": weight},
                                        geometry=cent.values, crs=utm),
-                      cells_utm[["cell_id", latest, "geometry"]], predicate="within", how="inner")
+                      cells_utm[["cell_id", "pop_eff", "geometry"]], predicate="within", how="inner")
     wsum = bcell.groupby("cell_id")["w"].transform("sum")
-    bcell["pop"] = np.where(wsum > 0, bcell[latest] * bcell["w"] / wsum, 0)
+    bcell["pop"] = np.where(wsum > 0, bcell["pop_eff"] * bcell["w"] / wsum, 0)
     bld_out["population_est"] = 0.0
     bld_out.loc[bcell["b"].values, "population_est"] = bcell["pop"].values.round(2)
 
     # cells with population but no buildings: spread by area overlap
     with_b = set(bcell.loc[bcell["w"] > 0, "cell_id"])
-    leftovers = cells_utm[~cells_utm["cell_id"].isin(with_b) & (cells_utm[latest] > 0)]
+    leftovers = cells_utm[~cells_utm["cell_id"].isin(with_b) & (cells_utm["pop_eff"] > 0)]
     zones["population"] = 0.0
     zpop = bld_out[bld_out["zone_id"] >= 0].groupby("zone_id")["population_est"].sum()
     zones.loc[zpop.index, "population"] = zpop.values
     if len(leftovers):
-        inter = gpd.overlay(zones[["zone_id", "geometry"]], leftovers[["cell_id", latest, "geometry"]],
+        leftovers = leftovers.assign(cell_area=leftovers.area)
+        inter = gpd.overlay(zones[["zone_id", "geometry"]], leftovers[["cell_id", latest, "cell_area", "geometry"]],
                             how="intersection", keep_geom_type=True)
-        inter["share"] = inter.area / 1e6 * inter[latest]  # 1 km2 cells
+        inter["share"] = inter.area / inter["cell_area"] * inter[latest]
         add = inter.groupby("zone_id")["share"].sum()
         zones.loc[zones.zone_id.isin(add.index), "population"] += add.reindex(
             zones.loc[zones.zone_id.isin(add.index), "zone_id"]).values
@@ -504,6 +509,7 @@ def _accessibility(zones, graph, facilities, utm):
     dist, idx = ntree.query(np.c_[zc.x.values, zc.y.values])
     zones["node"] = nodes.index.values[idx]
     zones["node_dist_m"] = dist.round(1)
+    no_access = dist > 600
     connector_min = dist / (ACCESS_SPEED_KPH * 1000 / 60)
     rev = graph.reverse(copy=False)
     for ftype, spec in ACCESS_TYPES.items():
@@ -517,6 +523,8 @@ def _accessibility(zones, graph, facilities, utm):
         zones[f"access_{ftype}_min"] = np.round(
             np.array([tt.get(n, np.nan) for n in zones["node"]]) / 60 + connector_min, 2)
         zones[f"access_{ftype}_m"] = np.round(np.array([dd.get(n, np.nan) for n in zones["node"]]) + dist, 0)
+        zones.loc[no_access, [f"access_{ftype}_min", f"access_{ftype}_m"]] = np.nan
+    zones["road_access"] = ~no_access
     return zones
 
 
