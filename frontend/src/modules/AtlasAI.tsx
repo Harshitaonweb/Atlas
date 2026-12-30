@@ -138,7 +138,9 @@ export default function AtlasAI() {
     window.addEventListener('atlas-ask', on);
     return () => window.removeEventListener('atlas-ask', on);
   }); // re-bind each render so `ask` sees current state
-  useEffect(() => bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), [chat]);
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [chat]);
 
   const st = status.data;
   return (

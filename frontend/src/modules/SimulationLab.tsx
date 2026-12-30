@@ -66,8 +66,15 @@ export default function SimulationLab() {
 
   useEffect(() => {
     const onTab = (e: Event) => setTab((e as CustomEvent).detail as Tab);
+    // Test hook: lets the e2e script select a closure segment without pixel-hunting on the map.
+    const onClosure = (e: Event) => { s.resetClosure(); s.toggleClosure(Number((e as CustomEvent).detail)); };
     window.addEventListener('atlas-sim-tab', onTab);
-    return () => window.removeEventListener('atlas-sim-tab', onTab);
+    window.addEventListener('atlas-test-closure', onClosure);
+    return () => {
+      window.removeEventListener('atlas-sim-tab', onTab);
+      window.removeEventListener('atlas-test-closure', onClosure);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (areas.data && !area) setArea(areas.data.areas.includes('Mithapur') ? 'Mithapur' : areas.data.areas[0]);

@@ -34,12 +34,15 @@ export default function TimeMachine() {
       0, '#0f2236', 10000, '#174a73', 30000, '#2479b0', 60000, '#3fb2dc', 100000, '#bdf1ff']);
     map.setPaintProperty('tm-cells', 'fill-extrusion-opacity', timeYear > 2020 ? 0.7 : 0.85);
   }, [map, timeYear, target]);
+  // City-wide camera so the 1 km columns read as a 3D chart; clear the columns on exit.
   useEffect(() => {
-    if (map && !q.data) return;
+    if (!map) return;
+    const c = map.getCenter();
+    map.flyTo({ center: [c.lng, c.lat], zoom: 12.2, pitch: 58, bearing: -20, duration: useAtlas.getState().reduceMotion ? 0 : 1600, essential: true });
     return () => {
-      if (map) (map.getSource('tmcells') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: [] });
+      (map.getSource('tmcells') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: [] });
     };
-  }, [map, q.data]);
+  }, [map]);
 
   const chart = useMemo(() => {
     if (!q.data) return [];

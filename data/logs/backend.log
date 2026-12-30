@@ -123,3 +123,142 @@ INFO:     127.0.0.1:63135 - "GET /api/scenarios HTTP/1.1" 200 OK
   by_area = land.assign(pond=pond, pclass=cls).groupby("area_name").apply(lambda g: pd.Series({
 INFO:     127.0.0.1:63158 - "POST /api/simulations/rainfall HTTP/1.1" 200 OK
 INFO:     127.0.0.1:63208 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63574 - "GET /api/cities/current HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63575 - "GET /api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63583 - "GET /api/layers/zones HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63585 - "GET /api/layers/localities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63584 - "GET /api/layers/facilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63627 - "GET /api/tiles/10/753/436.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63628 - "GET /api/tiles/10/754/436.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63636 - "GET /api/tiles/11/1508/872.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63638 - "GET /api/tiles/11/1507/872.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63637 - "GET /api/tiles/11/1507/873.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63635 - "GET /api/tiles/11/1508/873.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63650 - "GET /api/tiles/13/6033/3492.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63652 - "GET /api/tiles/13/6034/3492.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63653 - "GET /api/tiles/13/6032/3492.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63654 - "GET /api/tiles/13/6033/3491.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63661 - "GET /api/tiles/13/6032/3493.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63663 - "GET /api/tiles/13/6032/3491.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63662 - "GET /api/tiles/13/6034/3491.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63671 - "GET /api/tiles/15/24133/13970.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63670 - "GET /api/tiles/15/24134/13970.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63672 - "GET /api/tiles/15/24133/13971.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63673 - "GET /api/tiles/15/24135/13970.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63665 - "GET /api/tiles/13/6031/3491.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63675 - "GET /api/tiles/15/24132/13970.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63664 - "GET /api/tiles/13/6031/3492.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63655 - "GET /api/tiles/13/6034/3493.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63677 - "GET /api/tiles/15/24132/13971.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63679 - "GET /api/tiles/14/12067/6984.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63681 - "GET /api/tiles/14/12066/6984.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63651 - "GET /api/tiles/13/6033/3493.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63683 - "GET /api/tiles/14/12065/6985.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63685 - "GET /api/tiles/14/12065/6984.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63687 - "GET /api/tiles/14/12064/6984.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63690 - "GET /api/tiles/16/48268/27942.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63691 - "GET /api/tiles/16/48268/27943.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63693 - "GET /api/tiles/16/48269/27942.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63695 - "GET /api/tiles/16/48270/27942.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63704 - "GET /api/overview HTTP/1.1" 200 OK
+/Users/harshita/Atlas/backend/atlas/services/flood.py:85: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = land.groupby("area_name").apply(lambda g: pd.Series({
+/Users/harshita/Atlas/backend/atlas/services/access.py:67: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = frame[valid].groupby("area_name").apply(lambda g: pd.Series({
+/Users/harshita/Atlas/backend/atlas/services/traffic.py:83: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  agg = named.groupby("name").apply(lambda g: pd.Series({
+INFO:     127.0.0.1:63709 - "GET /api/analysis/access?facility_type=fire_station HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63707 - "GET /api/traffic/synthetic?hour=18&weekend=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63706 - "GET /api/analysis/flood HTTP/1.1" 200 OK
+/Users/harshita/Atlas/backend/atlas/services/access.py:67: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = frame[valid].groupby("area_name").apply(lambda g: pd.Series({
+INFO:     127.0.0.1:63714 - "GET /api/analysis/access?facility_type=school HTTP/1.1" 200 OK
+2026-12-30 18:48:59,267 INFO httpx: HTTP Request: GET https://api.open-meteo.com/v1/forecast?latitude=25.611&longitude=85.1376&timezone=Asia%2FKolkata&current=temperature_2m%2Crelative_humidity_2m%2Capparent_temperature%2Cprecipitation%2Crain%2Cweather_code%2Ccloud_cover%2Cpressure_msl%2Cwind_speed_10m%2Cwind_direction_10m%2Cis_day&hourly=temperature_2m%2Crelative_humidity_2m%2Cprecipitation%2Cprecipitation_probability%2Cweather_code%2Cwind_speed_10m&daily=precipitation_sum%2Ctemperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_probability_max%2Cweather_code&past_days=7&forecast_days=7 "HTTP/1.1 200 OK"
+2026-12-30 18:48:59,268 INFO httpx: HTTP Request: GET https://api.open-meteo.com/v1/forecast?latitude=25.611&longitude=85.1376&timezone=Asia%2FKolkata&current=temperature_2m%2Crelative_humidity_2m%2Capparent_temperature%2Cprecipitation%2Crain%2Cweather_code%2Ccloud_cover%2Cpressure_msl%2Cwind_speed_10m%2Cwind_direction_10m%2Cis_day&hourly=temperature_2m%2Crelative_humidity_2m%2Cprecipitation%2Cprecipitation_probability%2Cweather_code%2Cwind_speed_10m&daily=precipitation_sum%2Ctemperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_probability_max%2Cweather_code&past_days=7&forecast_days=7 "HTTP/1.1 200 OK"
+2026-12-30 18:48:59,273 INFO httpx: HTTP Request: GET https://air-quality-api.open-meteo.com/v1/air-quality?latitude=25.611&longitude=85.1376&timezone=Asia%2FKolkata&current=pm2_5%2Cpm10%2Cnitrogen_dioxide%2Cozone%2Csulphur_dioxide%2Ccarbon_monoxide%2Cus_aqi%2Ceuropean_aqi&hourly=pm2_5%2Cpm10%2Cnitrogen_dioxide%2Cozone%2Csulphur_dioxide%2Ccarbon_monoxide&past_days=7&forecast_days=4 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:63702 - "GET /api/environment/weather HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63703 - "GET /api/alerts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63705 - "GET /api/environment/air-quality HTTP/1.1" 200 OK
+/Users/harshita/Atlas/backend/atlas/services/traffic.py:83: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  agg = named.groupby("name").apply(lambda g: pd.Series({
+INFO:     127.0.0.1:63750 - "GET /api/traffic/synthetic?hour=18&weekend=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63751 - "GET /api/traffic/profile?weekend=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63771 - "GET /api/environment/rainfall-history?years=30 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63772 - "GET /api/environment/weather HTTP/1.1" 200 OK
+/Users/harshita/Atlas/backend/atlas/services/flood.py:85: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = land.groupby("area_name").apply(lambda g: pd.Series({
+INFO:     127.0.0.1:63770 - "GET /api/analysis/flood HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63777 - "GET /api/environment/air-quality HTTP/1.1" 200 OK
+/Users/harshita/Atlas/backend/atlas/services/access.py:67: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = frame[valid].groupby("area_name").apply(lambda g: pd.Series({
+INFO:     127.0.0.1:63794 - "GET /api/analysis/access?facility_type=hospital HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63795 - "GET /api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63811 - "GET /api/time-machine?target_year=2035 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63818 - "GET /api/tiles/13/6032/3492.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63819 - "GET /api/tiles/13/6032/3493.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63820 - "GET /api/tiles/12/3017/1745.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63821 - "GET /api/tiles/12/3016/1745.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63825 - "GET /api/tiles/14/12066/6985.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63823 - "GET /api/tiles/12/3015/1745.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63822 - "GET /api/tiles/12/3015/1746.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63828 - "GET /api/tiles/14/12066/6986.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63830 - "GET /api/tiles/14/12067/6985.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63831 - "GET /api/tiles/14/12066/6987.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63835 - "GET /api/tiles/14/12068/6984.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63836 - "GET /api/tiles/14/12067/6986.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63837 - "GET /api/tiles/14/12068/6985.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63841 - "GET /api/tiles/14/12068/6986.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63844 - "GET /api/tiles/12/3016/1746.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63845 - "GET /api/tiles/12/3017/1746.pbf HTTP/1.1" 200 OK
+/Users/harshita/Atlas/backend/atlas/services/access.py:67: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = frame[valid].groupby("area_name").apply(lambda g: pd.Series({
+/Users/harshita/Atlas/backend/atlas/services/access.py:67: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = frame[valid].groupby("area_name").apply(lambda g: pd.Series({
+INFO:     127.0.0.1:63851 - "GET /api/analysis/access?facility_type=school HTTP/1.1" 200 OK
+/Users/harshita/Atlas/backend/atlas/services/access.py:67: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = frame[valid].groupby("area_name").apply(lambda g: pd.Series({
+/Users/harshita/Atlas/backend/atlas/services/access.py:67: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = frame[valid].groupby("area_name").apply(lambda g: pd.Series({
+INFO:     127.0.0.1:63850 - "GET /api/analysis/access?facility_type=clinic HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63852 - "GET /api/analysis/access?facility_type=police HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63853 - "GET /api/analysis/access?facility_type=fire_station HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63861 - "GET /api/analysis/areas HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63862 - "GET /api/scenarios HTTP/1.1" 200 OK
+/Users/harshita/Atlas/backend/atlas/services/flood.py:188: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = land.assign(pond=pond, pclass=cls).groupby("area_name").apply(lambda g: pd.Series({
+/Users/harshita/Atlas/backend/atlas/services/flood.py:188: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = land.assign(pond=pond, pclass=cls).groupby("area_name").apply(lambda g: pd.Series({
+/Users/harshita/Atlas/backend/atlas/services/flood.py:188: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = land.assign(pond=pond, pclass=cls).groupby("area_name").apply(lambda g: pd.Series({
+/Users/harshita/Atlas/backend/atlas/services/flood.py:188: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = land.assign(pond=pond, pclass=cls).groupby("area_name").apply(lambda g: pd.Series({
+INFO:     127.0.0.1:63894 - "POST /api/simulations/rainfall HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63897 - "GET /api/ai/status HTTP/1.1" 200 OK
+/Users/harshita/Atlas/backend/atlas/services/flood.py:85: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = land.groupby("area_name").apply(lambda g: pd.Series({
+/Users/harshita/Atlas/backend/atlas/services/flood.py:188: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = land.assign(pond=pond, pclass=cls).groupby("area_name").apply(lambda g: pd.Series({
+/Users/harshita/Atlas/backend/atlas/services/flood.py:188: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = land.assign(pond=pond, pclass=cls).groupby("area_name").apply(lambda g: pd.Series({
+/Users/harshita/Atlas/backend/atlas/services/flood.py:188: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = land.assign(pond=pond, pclass=cls).groupby("area_name").apply(lambda g: pd.Series({
+/Users/harshita/Atlas/backend/atlas/services/flood.py:188: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  by_area = land.assign(pond=pond, pclass=cls).groupby("area_name").apply(lambda g: pd.Series({
+INFO:     127.0.0.1:63899 - "POST /api/ai/chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63906 - "GET /api/tiles/13/6033/3492.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63907 - "GET /api/tiles/13/6033/3493.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63908 - "GET /api/tiles/13/6034/3492.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63909 - "GET /api/tiles/13/6034/3493.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63910 - "GET /api/tiles/13/6034/3491.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63915 - "GET /api/tiles/13/6031/3492.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63919 - "GET /api/tiles/13/6031/3491.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63917 - "GET /api/tiles/13/6035/3491.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63913 - "GET /api/tiles/13/6035/3493.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63911 - "GET /api/tiles/13/6035/3492.pbf HTTP/1.1" 200 OK
+/Users/harshita/Atlas/backend/atlas/services/traffic.py:83: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  agg = named.groupby("name").apply(lambda g: pd.Series({
+INFO:     127.0.0.1:63966 - "GET /api/traffic/synthetic?hour=18&weekend=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63968 - "GET /api/features/road/14497 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63970 - "POST /api/simulations/road-closure HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63973 - "GET /api/features/road/14497 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63974 - "GET /api/features/road/1212 HTTP/1.1" 200 OK

@@ -8,3 +8,10 @@
 6:11:35 PM [vite] hmr update /src/index.css, /src/map/MapCanvas.tsx
 6:23:48 PM [vite] hmr update /src/index.css, /src/map/MapCanvas.tsx
 6:23:48 PM [vite] hmr update /src/map/MapCanvas.tsx, /src/index.css
+6:37:55 PM [vite] hmr update /src/modules/AtlasAI.tsx, /src/index.css
+6:37:55 PM [vite] hmr update /src/components/RightPanel.tsx, /src/index.css
+6:37:55 PM [vite] hmr update /src/App.tsx, /src/index.css, /src/components/Intro.tsx, /src/map/MapChrome.tsx, /src/map/MapCanvas.tsx, /src/components/Sidebar.tsx, /src/components/RightPanel.tsx, /src/components/TopBar.tsx, /src/components/Inspector.tsx, /src/modules/AtlasAI.tsx, /src/modules/CommandCentre.tsx, /src/modules/Flood.tsx, /src/modules/Environment.tsx, /src/modules/DigitalEarth.tsx, /src/modules/Infrastructure.tsx, /src/modules/Settings.tsx, /src/modules/Traffic.tsx, /src/modules/TimeMachine.tsx, /src/modules/Reports.tsx, /src/modules/SimulationLab.tsx
+6:37:55 PM [vite] hmr update /src/modules/TimeMachine.tsx, /src/index.css
+6:38:20 PM [vite] hmr update /src/components/RightPanel.tsx, /src/index.css
+6:38:20 PM [vite] hmr update /src/components/RightPanel.tsx, /src/index.css
+6:38:42 PM [vite] hmr update /src/modules/SimulationLab.tsx, /src/index.css

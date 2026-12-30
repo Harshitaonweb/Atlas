@@ -34,7 +34,7 @@ async function clickText(text, selector = 'button') {
   return ok;
 }
 async function waitIdle(ms = 2500) {
-  await page.waitForNetworkIdle({ idleTime: 600, timeout: 45000 }).catch(() => {});
+  await page.waitForNetworkIdle({ idleTime: 500, timeout: 15000 }).catch(() => {});
   await sleep(ms);
 }
 
@@ -74,6 +74,20 @@ await clickText('Which areas of Patna should receive greater attention during ex
 await page.waitForFunction(() => document.body.innerText.includes('Evidence'), { timeout: 60000 }).catch(() => failures.push('AI answer did not render'));
 await waitIdle(3000);
 await shot('11-ai-answer');
+
+// Road closure: pick the most central segment via the API, then run the simulation
+await clickText('Simulation Lab', 'nav button');
+await waitIdle(800);
+await clickText('Road closure');
+await page.evaluate(async () => {
+  const r = await fetch('/api/traffic/synthetic?hour=18&weekend=false').then((x) => x.json());
+  window.dispatchEvent(new CustomEvent('atlas-test-closure', { detail: r.hotspots[0].segment_ids[0] }));
+});
+await sleep(600);
+await clickText('Run simulation');
+await page.waitForFunction(() => document.body.innerText.includes('Sampled trips affected'), { timeout: 60000 }).catch(() => failures.push('closure result did not render'));
+await waitIdle(1500);
+await shot('13-sim-closure');
 
 // Click a building in the 3D city and inspect it
 await page.mouse.click(760, 520);

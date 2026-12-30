@@ -93,7 +93,8 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   },
   module: 'command',
   setModule: (m) => {
-    const mode = MODULE_MODE[m];
+    // Modules without their own mode keep the current one, except the time machine (it hides buildings).
+    const mode = MODULE_MODE[m] ?? (get().mapMode === 'timemachine' ? 'digital_twin' : undefined);
     set({ module: m, panelOpen: true, ...(mode ? { mapMode: mode } : {}) });
     if (m !== 'simulation') set({ simTool: 'none' });
   },

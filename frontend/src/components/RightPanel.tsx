@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import { useAtlas } from '../lib/store';
 import { MODULE_COMPONENTS } from '../modules';
 import { MODULES } from './Sidebar';
+import ErrorBoundary from './ErrorBoundary';
 import Inspector from './Inspector';
 
 export const PANEL_W = 396;
@@ -12,8 +13,12 @@ export const PANEL_W = 396;
 export default function RightPanel() {
   const { module, panelOpen, setPanelOpen, selection } = useAtlas();
   const [tab, setTab] = useState<'module' | 'selection'>('module');
-  useEffect(() => setTab(selection ? 'selection' : 'module'), [selection]);
-  useEffect(() => setTab('module'), [module]);
+  useEffect(() => {
+    setTab(selection ? 'selection' : 'module');
+  }, [selection]);
+  useEffect(() => {
+    setTab('module');
+  }, [module]);
   const info = MODULES.find((m) => m.id === module)!;
   const Mod = MODULE_COMPONENTS[module];
   const Icon = info.icon;
@@ -42,7 +47,9 @@ export default function RightPanel() {
             <button onClick={() => setPanelOpen(false)} aria-label="Collapse panel" className="text-atlas-text-muted hover:text-atlas-text-primary"><PanelRightClose size={16} /></button>
           </header>
           <div className="flex-1 overflow-y-auto scroll-thin">
-            {tab === 'selection' && selection ? <Inspector key={`${selection.kind}-${selection.id}-${selection.lon}`} /> : <Mod />}
+            {tab === 'selection' && selection
+              ? <ErrorBoundary key={`sel-${selection.kind}-${selection.id}-${selection.lon}`} label="Inspector"><Inspector /></ErrorBoundary>
+              : <ErrorBoundary key={module} label={info.label}><Mod /></ErrorBoundary>}
           </div>
         </div>
       </motion.aside>
