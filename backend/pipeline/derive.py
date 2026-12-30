@@ -71,8 +71,10 @@ RESIDENTIAL_WEIGHT = {  # dasymetric weights by Overture building class
 def _read_geoparquet(path: Path) -> gpd.GeoDataFrame:
     try:
         gdf = gpd.read_parquet(path)
-        if gdf.crs is None:
-            gdf = gdf.set_crs(WGS84)
+        if gdf.crs is None or gdf.crs.to_string() in ("OGC:CRS84", "CRS84"):
+            gdf = gdf.set_crs(WGS84, allow_override=True)  # CRS84 = lon/lat WGS84, same axis order
+        elif gdf.crs.to_epsg() != 4326:
+            gdf = gdf.to_crs(WGS84)
         return gdf
     except ValueError:  # parquet written without GeoParquet metadata -> WKB column
         df = pd.read_parquet(path)
@@ -299,7 +301,7 @@ def derive_all(city_id: str) -> None:
     zones = _accessibility(zones, graph, facilities, utm)
 
     # ---------------- names ----------------
-    zones, areas = _names(raw, out, zones, utm)
+    zones, areas = _names(raw, out, zones, roads, utm)
 
     # ---------------- persist ----------------
     zones_wgs = zones.to_crs(WGS84)
@@ -444,19 +446,36 @@ def _roads(graph: nx.MultiDiGraph, zones, utm):
 
 
 def _facilities(out: Path, graph, utm) -> gpd.GeoDataFrame:
+    """OSM facilities (primary) + Overture Places (supplementary), de-duplicated."""
     fac = gpd.read_parquet(out / "osm_facilities.parquet")
     fac = fac[fac.geometry.notna()].copy()
     amen = fac["amenity"] if "amenity" in fac.columns else pd.Series([None] * len(fac), index=fac.index)
     hc = fac["healthcare"] if "healthcare" in fac.columns else pd.Series([None] * len(fac), index=fac.index)
     fac["type"] = amen.map(FACILITY_TYPES).fillna(hc.map(FACILITY_TYPES))
     fac = fac[fac["type"].notna()].copy()
+    fac["source"] = "openstreetmap"
+    fac["source_ref"] = fac["osm_id"]
+    fac["confidence"] = np.nan
     fac_utm = fac.to_crs(utm)
-    pts = fac_utm.geometry.representative_point()
-    fac_utm = fac_utm.set_geometry(pts)
-    # de-duplicate the same facility mapped as node + area (same type, same name or <60 m)
-    fac_utm["name_key"] = fac_utm.get("name", pd.Series([""] * len(fac_utm))).fillna("").str.lower().str.strip()
+    fac_utm = fac_utm.set_geometry(fac_utm.geometry.representative_point())
+
+    ov_path = out.parents[1] / "raw" / out.name / "overture_places_facilities.parquet"
+    if ov_path.exists():
+        ov = gpd.read_parquet(ov_path).to_crs(utm)
+        ov = ov.rename(columns={"address": "addr_full"})
+        ov["source"] = "overture_places"
+        ov["source_ref"] = ov["id"]
+        ov["osm_id"] = None
+        fac_utm = pd.concat([fac_utm, ov[["name", "type", "source", "source_ref", "confidence", "addr_full",
+                                          "osm_id", "geometry"]]], ignore_index=True)
+        fac_utm = gpd.GeoDataFrame(fac_utm, geometry="geometry", crs=utm)
+
+    # de-duplicate: same type and (same normalised name within 250 m, or any name within 60 m).
+    # OSM rows sort first so they win over Overture duplicates.
+    fac_utm["name_key"] = fac_utm["name"].fillna("").str.lower().str.replace(r"[^a-z0-9 ]", "", regex=True).str.strip()
+    fac_utm["_order"] = (fac_utm["source"] != "openstreetmap").astype(int)
     keep, seen = [], []
-    for idx, row in fac_utm.sort_values("osm_id").iterrows():
+    for idx, row in fac_utm.sort_values(["_order", "source_ref"]).iterrows():
         dup = False
         for t, nk, g in seen:
             if t == row["type"] and g.distance(row.geometry) < (250 if nk and nk == row["name_key"] else 60):
@@ -465,7 +484,8 @@ def _facilities(out: Path, graph, utm) -> gpd.GeoDataFrame:
         if not dup:
             keep.append(idx)
             seen.append((row["type"], row["name_key"], row.geometry))
-    fac_utm = fac_utm.loc[keep]
+    fac_utm = fac_utm.loc[keep].drop(columns=["_order"])
+    log.info("Facilities by source after de-duplication: %s", fac_utm["source"].value_counts().to_dict())
     nodes = ox.graph_to_gdfs(graph, edges=False).to_crs(utm)
     ntree = cKDTree(np.c_[nodes.geometry.x.values, nodes.geometry.y.values])
     dist, idx = ntree.query(np.c_[fac_utm.geometry.x.values, fac_utm.geometry.y.values])
@@ -500,53 +520,52 @@ def _accessibility(zones, graph, facilities, utm):
     return zones
 
 
-def _names(raw: Path, out: Path, zones, utm):
-    """Label zones with the Overture/OSM neighbourhood they fall in (or the nearest name)."""
-    named: List[gpd.GeoDataFrame] = []
-    area_path = raw / "overture_division_area.parquet"
-    if area_path.exists():
-        da = _read_geoparquet(area_path)
-        da = da[da["name"].notna() & da["subtype"].isin(["neighborhood", "microhood", "macrohood", "locality"])]
-        if len(da):
-            named.append(da[["name", "subtype", "geometry"]].assign(kind="area"))
+def _names(raw: Path, out: Path, zones, roads, utm):
+    """Label each zone with the nearest named locality point (GeoNames PPL/PPLX + OSM suburbs)
+    within 1.5 km, and the nearest named road within 400 m. Extents are approximate."""
     pts: List[gpd.GeoDataFrame] = []
-    div_path = raw / "overture_division.parquet"
-    if div_path.exists():
-        dv = _read_geoparquet(div_path)
-        dv = dv[dv["name"].notna() & dv["subtype"].isin(["neighborhood", "microhood", "macrohood", "locality"])]
-        pts.append(dv[["name", "subtype", "geometry"]])
+    gn_path = raw / "geonames_localities.parquet"
+    if gn_path.exists():
+        gn = gpd.read_parquet(gn_path)
+        gn = gn[~gn["feature_code"].isin(["PPLA", "PPLA2", "PPLC"])]
+        pts.append(gpd.GeoDataFrame({"name": gn["asciiname"].values, "source": "geonames",
+                                     "feature_code": gn["feature_code"].values,
+                                     "source_ref": gn["geonameid"].astype(str).values},
+                                    geometry=gn.geometry.values, crs=WGS84))
     places_path = out / "osm_places.parquet"
     if places_path.exists():
         pl = gpd.read_parquet(places_path)
-        name_col = "name_en" if "name_en" in pl.columns else "name"
-        pl = pl[pl[name_col].notna() if name_col in pl.columns else []]
-        if len(pl):
-            pl = pl.assign(name=pl[name_col].fillna(pl.get("name")),
-                           subtype=pl.get("place").fillna(pl.get("landuse")))
-            pts.append(pl[["name", "subtype", "geometry"]])
+        if "place" in pl.columns:
+            pl = pl[pl["place"].isin(["suburb", "neighbourhood"]) & pl["name"].notna()]
+            pts.append(gpd.GeoDataFrame({"name": pl.get("name_en").fillna(pl["name"]).values if "name_en" in pl
+                                         else pl["name"].values, "source": "openstreetmap",
+                                         "feature_code": pl["place"].values, "source_ref": pl["osm_id"].values},
+                                        geometry=pl.geometry.representative_point().values, crs=WGS84))
+    localities = pd.concat(pts, ignore_index=True) if pts else gpd.GeoDataFrame(
+        columns=["name", "source", "feature_code", "source_ref", "geometry"], geometry="geometry", crs=WGS84)
+    localities = gpd.GeoDataFrame(localities, geometry="geometry", crs=WGS84)
+    localities["name_key"] = localities["name"].str.lower().str.replace(" ", "")
+    localities = localities.sort_values("source", ascending=False).drop_duplicates("name_key").drop(columns="name_key")
+    localities.insert(0, "locality_id", np.arange(len(localities), dtype=np.int64))
+    localities.to_parquet(out / "localities.parquet")
+
     zc = gpd.GeoDataFrame(zones[["zone_id"]], geometry=zones.geometry.centroid, crs=utm)
-    zones["area_name"] = None
+    zones["area_name"] = "Unnamed area"
     zones["name_method"] = None
-    if named:
-        polys = pd.concat(named).to_crs(utm)
-        polys = polys.assign(rank=polys["subtype"].map({"microhood": 0, "neighborhood": 1, "macrohood": 2, "locality": 3}))
-        hit = gpd.sjoin(zc, polys, predicate="within").sort_values("rank").drop_duplicates("zone_id")
-        zones.loc[zones.zone_id.isin(hit.zone_id), "area_name"] = hit.set_index("zone_id").reindex(
-            zones.loc[zones.zone_id.isin(hit.zone_id), "zone_id"])["name"].values
-        zones.loc[zones.zone_id.isin(hit.zone_id), "name_method"] = "within_area"
-    if pts:
-        p = pd.concat(pts).to_crs(utm)
-        p = p.set_geometry(p.geometry.representative_point())
-        p = p.drop_duplicates("name")
-        miss = zones["area_name"].isna()
-        if miss.any() and len(p):
-            tree = cKDTree(np.c_[p.geometry.x.values, p.geometry.y.values])
-            d, i = tree.query(np.c_[zc.geometry.x.values[miss], zc.geometry.y.values[miss]])
-            near = d < 1500
-            vals = np.where(near, p["name"].values[i], None)
-            zones.loc[miss, "area_name"] = vals
-            zones.loc[miss, "name_method"] = np.where(near, "nearest_place_point", None)
-    zones["area_name"] = zones["area_name"].fillna("Unnamed area")
+    if len(localities):
+        lp = localities.to_crs(utm)
+        tree = cKDTree(np.c_[lp.geometry.x.values, lp.geometry.y.values])
+        d, i = tree.query(np.c_[zc.geometry.x.values, zc.geometry.y.values])
+        near = d < 1500
+        zones.loc[near, "area_name"] = lp["name"].values[i[near]]
+        zones.loc[near, "name_method"] = "nearest_locality_point"
+    named_roads = roads[roads["name"].notna()].to_crs(utm)
+    if len(named_roads):
+        hit = gpd.sjoin_nearest(zc, named_roads[["name", "geometry"]], how="left", max_distance=400)
+        hit = hit.drop_duplicates("zone_id").set_index("zone_id")
+        zones["near_road"] = hit.reindex(zones["zone_id"])["name"].values
+    else:
+        zones["near_road"] = None
     # aggregate named areas
     grp = zones.groupby("area_name")
     areas = grp.agg(zones=("zone_id", "count"), population=("population", "sum"),

@@ -6,7 +6,7 @@ import logging
 import time
 import warnings
 
-STEPS = ["overture", "dem", "worldpop", "osm", "derive", "load"]
+STEPS = ["overture", "dem", "worldpop", "osm", "places", "derive", "load"]
 
 
 def main() -> None:
@@ -33,6 +33,9 @@ def main() -> None:
         elif step == "osm":
             from .osm import fetch_osm
             fetch_osm(args.city)
+        elif step == "places":
+            from .places import fetch_places
+            fetch_places(args.city)
         elif step == "derive":
             from .derive import derive_all
             derive_all(args.city)
