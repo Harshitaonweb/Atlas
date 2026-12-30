@@ -48,10 +48,12 @@ export default function MapCanvas({ city }: { city: CityConfig }) {
       attributionControl: { compact: true },
       canvasContextAttributes: { antialias: true },
     });
-    m.on('load', () => setMap(m));
+    // The style (and every source object) exists after 'style.load'; tiles keep streaming in after that.
+    m.once('style.load', () => setMap(m));
     m.on('error', (e) => {
       const src = (e as unknown as { sourceId?: string }).sourceId;
       if (src === 'ofm') useAtlas.getState().setBasemapError(true);
+      console.error('[map]', src ?? '', e.error?.message ?? e);
     });
     return () => {
       setMap(null);
