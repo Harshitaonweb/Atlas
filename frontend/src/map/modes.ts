@@ -69,7 +69,7 @@ export function applyMode(map: MlMap, o: ModeOptions) {
   vis(map, 'ofm-rail', layers.roads && layers.basemap);
   for (const id of ['atlas-water', 'atlas-waterway', 'atlas-green']) vis(map, id, layers.water);
   for (const id of ['ofm-water', 'ofm-waterway', 'ofm-park', 'ofm-landcover']) vis(map, id, layers.basemap);
-  for (const id of ['ofm-boundary', 'ofm-boundary-glow']) vis(map, id, layers.boundary && layers.basemap);
+  for (const id of ['ofm-boundary', 'ofm-boundary-state', 'ofm-boundary-glow']) vis(map, id, layers.boundary && layers.basemap);
   vis(map, 'ofm-place', layers.labels && layers.basemap);
   vis(map, 'localities-label', layers.labels);
   const showFacilities = layers.facilities && (mode === 'infrastructure' || mode === 'standard');
