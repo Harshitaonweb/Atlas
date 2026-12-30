@@ -9,7 +9,7 @@ import { applyMode } from './modes';
 import { EMPTY_FC, INTERACTIVE_LAYERS, buildStyle } from './style';
 import { useMap, useSetMap } from './MapProvider';
 
-const INTRO_VIEW = { center: [82, 21] as [number, number], zoom: 1.55, pitch: 0, bearing: 0 };
+const INTRO_VIEW = { center: [84, 23] as [number, number], zoom: 1.3, pitch: 0, bearing: 0 };
 
 function featureToSelection(f: MapGeoJSONFeature, lngLat: maplibregl.LngLat): Selection | null {
   const p = f.properties || {};

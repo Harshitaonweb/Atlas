@@ -1,13 +1,10 @@
-file:///Users/harshita/Atlas/frontend/node_modules/puppeteer-core/lib/esm/puppeteer/common/WaitTask.js:45
-            this.#timeoutError = new TimeoutError(`Waiting failed: ${options.timeout}ms exceeded`);
-                                 ^
-
-TimeoutError: Waiting failed: 60000ms exceeded
-    at new WaitTask (file:///Users/harshita/Atlas/frontend/node_modules/puppeteer-core/lib/esm/puppeteer/common/WaitTask.js:45:34)
-    at IsolatedWorld.waitForFunction (file:///Users/harshita/Atlas/frontend/node_modules/puppeteer-core/lib/esm/puppeteer/api/Realm.js:22:26)
-    at CdpFrame.waitForFunction (file:///Users/harshita/Atlas/frontend/node_modules/puppeteer-core/lib/esm/puppeteer/api/Frame.js:568:43)
-    at CdpFrame.<anonymous> (file:///Users/harshita/Atlas/frontend/node_modules/puppeteer-core/lib/esm/puppeteer/util/decorators.js:101:27)
-    at CdpPage.waitForFunction (file:///Users/harshita/Atlas/frontend/node_modules/puppeteer-core/lib/esm/puppeteer/api/Page.js:1430:37)
-    at file:///Users/harshita/Atlas/frontend/scripts/e2e.mjs:42:12
-
-Node.js v22.18.0
+saved ../data/screenshots/01-intro-globe.png
+saved ../data/screenshots/02-command-centre.png
+saved ../data/screenshots/03-digital-earth.png
+saved ../data/screenshots/04-traffic.png
+saved ../data/screenshots/05-flood.png
+saved ../data/screenshots/06-environment.png
+saved ../data/screenshots/07-infrastructure.png
+saved ../data/screenshots/08-time-machine.png
+saved ../data/screenshots/09-analytics.png
+saved ../data/screenshots/10-sim-rainfall.png
