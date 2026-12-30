@@ -90,6 +90,8 @@ def build_database(city_id: str) -> None:
     localities_path = out / "localities.parquet"
     localities = gpd.read_parquet(localities_path) if localities_path.exists() else None
 
+    for frame in (water, green, rail, landmarks):
+        frame.insert(0, "fid", np.arange(len(frame), dtype=np.int64))
     water["kind"] = water.get("waterway").fillna(water.get("water")).fillna(water.get("natural")).fillna(
         water.get("landuse")).fillna("water")
     green["kind"] = green.get("leisure").fillna(green.get("landuse")).fillna(green.get("natural")).fillna("green")
@@ -102,10 +104,10 @@ def build_database(city_id: str) -> None:
     _put(con, "zones", zones)
     _put(con, "areas", areas)
     _put(con, "facilities", facilities)
-    _put(con, "water", water[["osm_id", "name", "kind", "geometry"]])
-    _put(con, "green", green[["osm_id", "name", "kind", "geometry"]])
-    _put(con, "rail", rail[[c for c in ("osm_id", "name", "railway", "geometry") if c in rail.columns]])
-    _put(con, "landmarks", landmarks[[c for c in ("osm_id", "name", "kind", "geometry") if c in landmarks.columns]])
+    _put(con, "water", water[["fid", "osm_id", "name", "kind", "geometry"]])
+    _put(con, "green", green[["fid", "osm_id", "name", "kind", "geometry"]])
+    _put(con, "rail", rail[[c for c in ("fid", "osm_id", "name", "railway", "geometry") if c in rail.columns]])
+    _put(con, "landmarks", landmarks[[c for c in ("fid", "osm_id", "name", "kind", "geometry") if c in landmarks.columns]])
     _put(con, "pop_history", pop_history)
     if localities is not None:
         _put(con, "localities", localities)

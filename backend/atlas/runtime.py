@@ -68,6 +68,10 @@ class CityRuntime:
         zc = self.zones_utm.geometry.centroid
         self._zone_tree = cKDTree(np.c_[zc.x.values, zc.y.values])
         self._zone_ids = self.zones_utm.index.values
+        fx, fy = self.to_utm.transform(self.facilities.geometry.x.values, self.facilities.geometry.y.values)
+        fdist, fidx = self._zone_tree.query(np.c_[fx, fy])
+        radius = self.meta.get("zone_hex_radius_m", 125)
+        self.facilities["zone_id"] = np.where(fdist <= radius * 1.05, self._zone_ids[fidx], -1)
         self._segment_by_edge: Dict[Tuple[int, int, int], int] = {
             (u, v, k): d.get("segment_id") for u, v, k, d in self.graph.edges(keys=True, data=True)}
         self.edges_by_segment: Dict[int, List[Tuple[int, int, int]]] = {}
