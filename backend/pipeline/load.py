@@ -36,11 +36,18 @@ def _put(con, table: str, gdf: gpd.GeoDataFrame, drop: Iterable[str] = ()) -> No
     df = _sanitize(pd.DataFrame(gdf.drop(columns=["geometry", *[d for d in drop if d in gdf.columns]])))
     df["wkb"] = shapely.to_wkb(gdf.geometry.values)
     df["wkb3857"] = shapely.to_wkb(merc.values)
+    bounds = merc.bounds
+    df["minx"], df["miny"], df["maxx"], df["maxy"] = (bounds[c].values for c in ("minx", "miny", "maxx", "maxy"))
+    x0, y0, x1, y1 = merc.total_bounds
     con.register("src_df", df)
     con.execute(f"DROP TABLE IF EXISTS {table}")
+    # Hilbert ordering keeps nearby features in the same row groups, so bbox filters on
+    # minx/miny/maxx/maxy can skip most of the table (DuckDB zone maps).
     con.execute(
         f"CREATE TABLE {table} AS SELECT * EXCLUDE (wkb, wkb3857), "
-        f"ST_GeomFromWKB(wkb) AS geom, ST_GeomFromWKB(wkb3857) AS geom_3857 FROM src_df")
+        f"ST_GeomFromWKB(wkb) AS geom, ST_GeomFromWKB(wkb3857) AS geom_3857 FROM src_df "
+        f"ORDER BY ST_Hilbert(ST_GeomFromWKB(wkb3857), "
+        f"{{'min_x': {x0}, 'min_y': {y0}, 'max_x': {x1 + 1}, 'max_y': {y1 + 1}}}::BOX_2D)")
     con.unregister("src_df")
     con.execute(f"CREATE INDEX {table}_rtree ON {table} USING RTREE (geom_3857)")
     log.info("table %-12s %8d rows", table, len(df))
@@ -99,6 +106,9 @@ def build_database(city_id: str) -> None:
                          .fillna(landmarks.get("aeroway")).fillna(landmarks.get("leisure"))
                          .fillna(landmarks.get("historic")).fillna("landmark"))
 
+    codes = {"low": 0, "moderate": 1, "high": 2, "very_high": 3, "river_channel": 4}
+    zclass = zones.set_index("zone_id")["flood_class"].map(codes)
+    buildings["flood_code"] = buildings["zone_id"].map(zclass).fillna(-1).astype(int)
     _put(con, "buildings", buildings)
     _put(con, "roads", roads)
     _put(con, "zones", zones)

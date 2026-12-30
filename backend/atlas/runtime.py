@@ -27,7 +27,8 @@ from .store import OpsStore, SpatialStore
 log = logging.getLogger("atlas.runtime")
 
 ZONE_LAYER_FIELDS = [
-    "zone_id", "area_name", "near_road", "flood_index", "flood_class", "population", "pop_density_km2",
+    "zone_id", "area_name", "near_road", "flood_index", "flood_class", "fluvial_index", "pluvial_index",
+    "dominant_hazard", "population", "pop_density_km2",
     "elev_m", "rel_elev_m", "building_coverage", "access_hospital_min", "access_clinic_min",
     "access_school_m", "access_police_min", "access_fire_station_min", "in_river_channel",
 ]

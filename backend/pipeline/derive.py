@@ -439,7 +439,7 @@ def _roads(graph: nx.MultiDiGraph, zones, utm):
         "lanes": [first(x) for x in seg.get("lanes", pd.Series([None] * len(seg)))],
         "oneway": (directions.reindex(seg.segment_id).values == 1),
         "bridge": [first(x) == "yes" for x in seg.get("bridge", pd.Series([None] * len(seg)))],
-        "length_m": seg.length.round(1).values,
+        "length_m": seg["length"].astype(float).round(1).values,
         "speed_kph": seg.speed_kph.values,
         "travel_time_s": seg.travel_time.round(1).values,
         "btw": seg.btw.round(5).values,

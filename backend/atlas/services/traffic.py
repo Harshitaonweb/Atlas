@@ -79,7 +79,7 @@ def snapshot(hour: Optional[int] = None, weekend: Optional[bool] = None, include
     km = s["length_m"] / 1000
     share = {LEVELS[i]: round(float(km[s["level"] == i].sum() / km.sum()), 3) for i in range(4)}
     named = s[s["name"].notna()].copy()
-    named["w"] = named["length_m"]
+    named["w"] = named["length_m"] + 1e-6
     agg = named.groupby("name").apply(lambda g: pd.Series({
         "vc": float(np.average(g["vc"], weights=g["w"])),
         "speed_kph": float(np.average(g["speed_kph_model"], weights=g["w"])),

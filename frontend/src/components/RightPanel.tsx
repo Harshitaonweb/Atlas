@@ -1,195 +1,57 @@
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, MapPin, Building2, Car, CloudRain, Wind, AlertTriangle } from 'lucide-react';
-import { useAtlasStore } from '@/lib/store';
+import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { PanelRightClose, PanelRightOpen } from 'lucide-react';
+import clsx from 'clsx';
+import { useAtlas } from '../lib/store';
+import { MODULE_COMPONENTS } from '../modules';
+import { MODULES } from './Sidebar';
+import Inspector from './Inspector';
+
+export const PANEL_W = 396;
 
 export default function RightPanel() {
-  const { rightPanelOpen, setRightPanelOpen, mapState } = useAtlasStore();
-  const selectedFeature = mapState.selectedFeature;
-
-  if (!rightPanelOpen && !selectedFeature) return null;
+  const { module, panelOpen, setPanelOpen, selection } = useAtlas();
+  const [tab, setTab] = useState<'module' | 'selection'>('module');
+  useEffect(() => setTab(selection ? 'selection' : 'module'), [selection]);
+  useEffect(() => setTab('module'), [module]);
+  const info = MODULES.find((m) => m.id === module)!;
+  const Mod = MODULE_COMPONENTS[module];
+  const Icon = info.icon;
 
   return (
-    <motion.aside
-      initial={{ x: 400, opacity: 0 }}
-      animate={{ x: rightPanelOpen ? 0 : 400, opacity: rightPanelOpen ? 1 : 0 }}
-      className="fixed right-0 top-14 bottom-0 w-96 bg-atlas-bg-secondary border-l border-atlas-surface z-20 overflow-hidden flex flex-col"
-    >
-      {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-atlas-surface">
-        <h2 className="font-display font-semibold text-atlas-text-primary">
-          {selectedFeature ? 'Feature Details' : 'Context Panel'}
-        </h2>
-        <button
-          onClick={() => setRightPanelOpen(false)}
-          className="p-1.5 hover:bg-atlas-surface rounded-lg transition-colors"
-        >
-          <X className="w-4 h-4 text-atlas-text-secondary" />
+    <>
+      <motion.aside initial={{ opacity: 0, x: 40 }} animate={{ opacity: panelOpen ? 1 : 0, x: panelOpen ? 0 : 40 }} transition={{ duration: 0.35 }}
+        className={clsx('glass absolute z-20 flex flex-col overflow-hidden',
+          'inset-x-0 bottom-14 h-[52vh] rounded-t-2xl md:inset-x-auto md:bottom-0 md:right-0 md:top-14 md:h-auto md:rounded-none md:border-y-0 md:border-r-0',
+          !panelOpen && 'pointer-events-none')}
+        style={{ width: undefined }}>
+        <div className="md:w-[396px] flex h-full flex-col">
+          <header className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-3">
+            <Icon size={16} className="text-atlas-cyan" />
+            <h2 className="flex-1 truncate font-display text-[14.5px] font-semibold tracking-wide text-atlas-text-primary">{info.label}</h2>
+            {selection && (
+              <div className="flex rounded-lg border border-white/[0.08] bg-black/20 p-0.5 text-[11.5px]">
+                {(['module', 'selection'] as const).map((t) => (
+                  <button key={t} onClick={() => setTab(t)}
+                    className={clsx('rounded-md px-2 py-0.5 capitalize', tab === t ? 'bg-atlas-cyan/15 text-atlas-cyan' : 'text-atlas-text-secondary')}>
+                    {t === 'module' ? 'Module' : 'Selection'}
+                  </button>
+                ))}
+              </div>
+            )}
+            <button onClick={() => setPanelOpen(false)} aria-label="Collapse panel" className="text-atlas-text-muted hover:text-atlas-text-primary"><PanelRightClose size={16} /></button>
+          </header>
+          <div className="flex-1 overflow-y-auto scroll-thin">
+            {tab === 'selection' && selection ? <Inspector key={`${selection.kind}-${selection.id}-${selection.lon}`} /> : <Mod />}
+          </div>
+        </div>
+      </motion.aside>
+      {!panelOpen && (
+        <button onClick={() => setPanelOpen(true)} aria-label="Open panel"
+          className="glass absolute bottom-20 right-3 z-20 flex items-center gap-2 rounded-full px-3 py-2 text-[12px] text-atlas-text-secondary hover:text-atlas-text-primary md:bottom-auto md:top-[72px] md:right-3">
+          <PanelRightOpen size={15} />{info.label}
         </button>
-      </div>
-
-      {/* Content */}
-      <div className="flex-1 overflow-y-auto p-4">
-        <AnimatePresence mode="wait">
-          {selectedFeature ? (
-            <motion.div
-              key="feature"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-            >
-              {/* Feature Icon */}
-              <div className="w-12 h-12 bg-atlas-cyan/10 rounded-xl flex items-center justify-center mb-4">
-                <Building2 className="w-6 h-6 text-atlas-cyan" />
-              </div>
-
-              {/* Feature Name */}
-              <h3 className="text-lg font-semibold text-atlas-text-primary mb-1">
-                {String(selectedFeature.properties.name || 'Unknown Feature')}
-              </h3>
-              <p className="text-sm text-atlas-text-muted mb-4">
-                ID: {selectedFeature.id}
-              </p>
-
-              {/* Properties */}
-              <div className="space-y-3">
-                {Object.entries(selectedFeature.properties).map(([key, value]) => {
-                  if (key === 'id' || key === 'name') return null;
-                  return (
-                    <div key={key} className="flex justify-between py-2 border-b border-atlas-surface/50">
-                      <span className="text-sm text-atlas-text-secondary capitalize">
-                        {key.replace(/([A-Z])/g, ' $1').trim()}
-                      </span>
-                      <span className="text-sm text-atlas-text-primary font-medium">
-                        {String(value)}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Location */}
-              <div className="mt-4 pt-4 border-t border-atlas-surface">
-                <div className="flex items-center space-x-2 text-sm text-atlas-text-muted">
-                  <MapPin className="w-4 h-4" />
-                  <span>
-                    {selectedFeature.geometry.type === 'Point' && 'coordinates' in selectedFeature.geometry
-                      ? `${(selectedFeature.geometry.coordinates as number[])[1].toFixed(4)}°, ${(selectedFeature.geometry.coordinates as number[])[0].toFixed(4)}°`
-                      : 'Multi-coordinate geometry'}
-                  </span>
-                </div>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="default"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-            >
-              {/* City Overview */}
-              <div className="mb-6">
-                <h3 className="text-sm font-medium text-atlas-text-muted uppercase tracking-wider mb-3">
-                  City Overview
-                </h3>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-atlas-surface rounded-lg p-3">
-                    <p className="text-2xl font-bold text-atlas-cyan">12,458</p>
-                    <p className="text-xs text-atlas-text-muted">Buildings</p>
-                  </div>
-                  <div className="bg-atlas-surface rounded-lg p-3">
-                    <p className="text-2xl font-bold text-atlas-cyan">847</p>
-                    <p className="text-xs text-atlas-text-muted">Road Segments</p>
-                  </div>
-                  <div className="bg-atlas-surface rounded-lg p-3">
-                    <p className="text-2xl font-bold text-atlas-cyan">156</p>
-                    <p className="text-xs text-atlas-text-muted">Facilities</p>
-                  </div>
-                  <div className="bg-atlas-surface rounded-lg p-3">
-                    <p className="text-2xl font-bold text-atlas-cyan">492</p>
-                    <p className="text-xs text-atlas-text-muted">km² Area</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Current Conditions */}
-              <div className="mb-6">
-                <h3 className="text-sm font-medium text-atlas-text-muted uppercase tracking-wider mb-3">
-                  Current Conditions
-                </h3>
-                <div className="space-y-3">
-                  {/* Weather */}
-                  <div className="bg-atlas-surface rounded-lg p-3">
-                    <div className="flex items-center space-x-2 mb-2">
-                      <Wind className="w-4 h-4 text-atlas-cyan" />
-                      <span className="text-sm font-medium text-atlas-text-primary">Weather</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-atlas-text-secondary">Temperature</span>
-                      <span className="text-atlas-text-primary">28°C</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-atlas-text-secondary">Humidity</span>
-                      <span className="text-atlas-text-primary">65%</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-atlas-text-secondary">Condition</span>
-                      <span className="text-atlas-success">Clear</span>
-                    </div>
-                  </div>
-
-                  {/* Air Quality */}
-                  <div className="bg-atlas-surface rounded-lg p-3">
-                    <div className="flex items-center space-x-2 mb-2">
-                      <CloudRain className="w-4 h-4 text-atlas-success" />
-                      <span className="text-sm font-medium text-atlas-text-primary">Air Quality</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-atlas-text-secondary">AQI</span>
-                      <span className="text-atlas-warning">78</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-atlas-text-secondary">Category</span>
-                      <span className="text-atlas-warning">Moderate</span>
-                    </div>
-                  </div>
-
-                  {/* Traffic */}
-                  <div className="bg-atlas-surface rounded-lg p-3">
-                    <div className="flex items-center space-x-2 mb-2">
-                      <Car className="w-4 h-4 text-atlas-cyan" />
-                      <span className="text-sm font-medium text-atlas-text-primary">Traffic</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-atlas-text-secondary">Status</span>
-                      <span className="text-atlas-success">Light</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-atlas-text-secondary">Incidents</span>
-                      <span className="text-atlas-text-primary">2</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Alerts */}
-              <div>
-                <h3 className="text-sm font-medium text-atlas-text-muted uppercase tracking-wider mb-3">
-                  Active Alerts
-                </h3>
-                <div className="space-y-2">
-                  <div className="flex items-start space-x-2 p-3 bg-atlas-warning/10 border border-atlas-warning/20 rounded-lg">
-                    <AlertTriangle className="w-4 h-4 text-atlas-warning mt-0.5" />
-                    <div>
-                      <p className="text-sm font-medium text-atlas-warning">Moderate Rainfall Expected</p>
-                      <p className="text-xs text-atlas-text-muted">Next 6 hours</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </motion.aside>
+      )}
+    </>
   );
 }

@@ -92,8 +92,8 @@ def simulate_closure(segment_ids: List[int], seed: int = 7) -> Dict[str, Any]:
     pairs, affected, unreachable, deltas = 0, 0, 0, []
     worst = None
     for o in nodes:
-        base = nx.single_source_dijkstra_path_length(rt.graph, o, cutoff=3600, weight="travel_time")
-        clos = nx.single_source_dijkstra_path_length(closed, o, cutoff=3600, weight="travel_time")
+        base = nx.single_source_dijkstra_path_length(rt.graph, o, cutoff=1500, weight="travel_time")
+        clos = nx.single_source_dijkstra_path_length(closed, o, cutoff=1500, weight="travel_time")
         for d in nodes:
             if d == o or d not in base:
                 continue

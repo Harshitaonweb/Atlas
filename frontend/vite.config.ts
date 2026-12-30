@@ -7,17 +7,13 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
-      '@components': path.resolve(__dirname, './src/components'),
-      '@hooks': path.resolve(__dirname, './src/hooks'),
-      '@lib': path.resolve(__dirname, './src/lib'),
-      '@types': path.resolve(__dirname, './src/types'),
     },
   },
   server: {
     port: 3000,
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        target: process.env.ATLAS_API ?? 'http://127.0.0.1:8000',
         changeOrigin: true,
       },
     },
@@ -25,5 +21,7 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: true,
+    chunkSizeWarningLimit: 1600,
+    rollupOptions: { output: { manualChunks: { maplibre: ['maplibre-gl'], charts: ['recharts'], motion: ['framer-motion'] } } },
   },
 })

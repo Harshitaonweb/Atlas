@@ -49,7 +49,7 @@ NAQI_AVERAGING_H = {"pm2_5": 24, "pm10": 24, "nitrogen_dioxide": 24, "sulphur_di
                     "carbon_monoxide_mg": 8}
 NAQI_CATEGORIES = [(50, "Good"), (100, "Satisfactory"), (200, "Moderate"), (300, "Poor"), (400, "Very Poor"),
                    (500, "Severe")]
-IMD_RAIN_CLASSES = [(2.5, "Very light"), (15.6, "Light"), (64.5, "Moderate"), (115.6, "Heavy"),
+IMD_RAIN_CLASSES = [(0.1, "No rain"), (2.5, "Very light"), (15.6, "Light"), (64.5, "Moderate"), (115.6, "Heavy"),
                     (204.5, "Very heavy"), (1e9, "Extremely heavy")]
 
 

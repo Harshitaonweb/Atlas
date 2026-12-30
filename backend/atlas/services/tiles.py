@@ -42,12 +42,12 @@ def _layers(z: int) -> List[Tuple[str, str, str, str]]:
                        "segment_id::BIGINT AS id, highway AS hw, coalesce(name,'') AS name, "
                        "length_m::DOUBLE AS len, oneway::BOOLEAN AS oneway, bridge::BOOLEAN AS bridge",
                        road_filter))
-    if z >= 14:
+    if z >= 13:
         layers.append(("buildings", "buildings",
                        "building_id::BIGINT AS id, height_m::DOUBLE AS h, floors::INTEGER AS floors, "
                        "height_source AS hsrc, coalesce(source_dataset,'') AS src, coalesce(class,'') AS cls, "
-                       "coalesce(name,'') AS name",
-                       "AND footprint_m2 >= 40" if z == 14 else ""))
+                       "coalesce(name,'') AS name, flood_code::INTEGER AS fz",
+                       {13: "AND footprint_m2 >= 250", 14: "AND footprint_m2 >= 40"}.get(z, "")))
     return layers
 
 
@@ -67,7 +67,9 @@ def render_tile(z: int, x: int, y: int) -> bytes:
             SELECT ST_AsMVT(t, '{name}', {EXTENT}, 'geometry', 'id') FROM (
                 SELECT ST_AsMVTGeom(geom_3857, {bounds}, {EXTENT}, {BUFFER}, true) AS geometry, {props}
                 FROM {table}
-                WHERE ST_Intersects(geom_3857, {env}) {extra}
+                WHERE maxx >= {minx - pad!r} AND minx <= {maxx + pad!r}
+                  AND maxy >= {miny - pad!r} AND miny <= {maxy + pad!r}
+                  AND ST_Intersects(geom_3857, {env}) {extra}
             ) t WHERE geometry IS NOT NULL AND NOT ST_IsEmpty(geometry)
         """
         blob = rt.spatial.scalar(sql)
