@@ -1,9 +1,4 @@
-2026-12-29 20:59:19,564 INFO root: === step derive ===
-2026-12-29 20:59:21,692 INFO pipeline: Ganga reference water level from DSM (p10 inside river polygon): 40.0 m
-2026-12-29 20:59:22,127 INFO pipeline: Buildings: 174140 | height sources {'dsm_estimate': 174075, 'tagged_floors': 59, 'tagged_height': 6} | median est. height 3.2 m
-2026-12-29 20:59:23,434 INFO pipeline: Computing approximate edge betweenness (k=300) for the synthetic traffic model...
-2026-12-29 20:59:39,066 INFO pipeline: Facilities by source after de-duplication: {'overture_places': 563, 'openstreetmap': 293}
-2026-12-29 20:59:39,123 INFO pipeline: Facilities by type: {'hospital': 395, 'school': 202, 'higher_education': 152, 'clinic': 82, 'police': 23, 'fire_station': 2}
-2026-12-29 20:59:39,712 INFO pipeline: Named areas: 92 (zones unnamed: 152)
-2026-12-29 20:59:41,540 INFO pipeline: Derived 2844 zones, 174140 buildings, 19418 road segments, 856 facilities
-2026-12-29 20:59:41,581 INFO root: === step derive done in 22s ===
+2026-12-30 13:47:49,690 INFO root: === step derive ===
+2026-12-30 13:47:52,223 INFO pipeline: Ganga reference water level from DSM (p10 inside river polygon): 40.0 m
+2026-12-30 13:47:52,625 INFO pipeline: Buildings: 174140 | height sources {'assumed_default': 174075, 'tagged_floors': 59, 'tagged_height': 6}
+2026-12-30 13:47:53,936 INFO pipeline: Computing approximate edge betweenness (k=300) for the synthetic traffic model...
