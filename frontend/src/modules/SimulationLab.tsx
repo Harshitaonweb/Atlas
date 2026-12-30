@@ -147,6 +147,12 @@ export default function SimulationLab() {
     onSuccess: (result) => {
       s.setSimResult({ type: tab, result });
       s.setCompareView('simulated');
+      if (tab === 'road_closure') {
+        const coords = result.closed_geojson.features[0]?.geometry.coordinates as [number, number][] | undefined;
+        if (coords?.length) s.flyTo({ center: coords[Math.floor(coords.length / 2)], zoom: 15 });
+      } else if (tab === 'new_facility' && s.placement) {
+        s.flyTo({ center: [s.placement.lon, s.placement.lat], zoom: 13.2 });
+      }
     },
   });
 

@@ -71,7 +71,7 @@ await shot('10-sim-rainfall');
 await clickText('ATLAS AI', 'nav button');
 await waitIdle(1000);
 await clickText('Which areas of Patna should receive greater attention during extreme rainfall?');
-await page.waitForFunction(() => document.body.innerText.includes('Evidence'), { timeout: 60000 }).catch(() => failures.push('AI answer did not render'));
+await page.waitForFunction(() => document.body.innerText.toLowerCase().includes('evidence'), { timeout: 60000 }).catch(() => failures.push('AI answer did not render'));
 await waitIdle(3000);
 await shot('11-ai-answer');
 
@@ -89,8 +89,10 @@ await page.waitForFunction(() => document.body.innerText.includes('Sampled trips
 await waitIdle(1500);
 await shot('13-sim-closure');
 
-// Click a building in the 3D city and inspect it
-await page.mouse.click(760, 520);
+// Back to Digital Earth (no simulation tool active), then click the 3D city and inspect it
+await clickText('Digital Earth', 'nav button');
+await waitIdle(1500);
+await page.mouse.click(640, 520);
 await waitIdle(2500);
 await shot('12-inspect');
 
