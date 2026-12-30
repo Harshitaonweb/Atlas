@@ -85,7 +85,7 @@ def snapshot(hour: Optional[int] = None, weekend: Optional[bool] = None, include
         "speed_kph": float(np.average(g["speed_kph_model"], weights=g["w"])),
         "length_km": float(g["length_m"].sum() / 1000),
         "segment_ids": g.sort_values("vc", ascending=False)["segment_id"].head(25).tolist(),
-    }))
+    }), include_groups=False)
     agg = agg[agg["length_km"] >= 0.3].sort_values("vc", ascending=False)
     hotspots = [{"road": name, "vc": round(r.vc, 2), "level": LEVELS[min(3, int(np.searchsorted([0.6, 0.85, 1.0], r.vc, side="right")))],
                  "modelled_speed_kph": round(r.speed_kph, 1), "length_km": round(r.length_km, 2),

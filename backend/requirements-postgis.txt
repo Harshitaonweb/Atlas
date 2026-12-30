@@ -1,0 +1,5 @@
+# Optional: only needed to copy the built city into PostgreSQL/PostGIS (scripts/load_postgis.py).
+-r requirements.txt
+SQLAlchemy==2.0.36
+GeoAlchemy2==0.15.2
+psycopg2-binary==2.9.10

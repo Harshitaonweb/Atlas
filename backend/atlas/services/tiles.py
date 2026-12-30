@@ -56,15 +56,17 @@ def render_tile(z: int, x: int, y: int) -> bytes:
     if z > MAX_ZOOM:
         return b""
     rt = get_runtime()
-    west, south, east, north = rt.city["bbox"]
     minx, miny, maxx, maxy = tile_bounds(z, x, y)
+    cx0, cy0, cx1, cy1 = _city_bounds_3857()
+    if maxx < cx0 or minx > cx1 or maxy < cy0 or miny > cy1:
+        return b""
     pad = (maxx - minx) * BUFFER / EXTENT
     env = f"ST_MakeEnvelope({minx - pad!r}, {miny - pad!r}, {maxx + pad!r}, {maxy + pad!r})"
     bounds = f"ST_Extent(ST_MakeEnvelope({minx!r}, {miny!r}, {maxx!r}, {maxy!r}))"
     parts: List[bytes] = []
     for name, table, props, extra in _layers(z):
         sql = f"""
-            SELECT ST_AsMVT(t, '{name}', {EXTENT}, 'geometry', 'id') FROM (
+            SELECT CASE WHEN count(*) = 0 THEN NULL ELSE ST_AsMVT(t, '{name}', {EXTENT}, 'geometry', 'id') END FROM (
                 SELECT ST_AsMVTGeom(geom_3857, {bounds}, {EXTENT}, {BUFFER}, true) AS geometry, {props}
                 FROM {table}
                 WHERE maxx >= {minx - pad!r} AND minx <= {maxx + pad!r}
@@ -75,5 +77,15 @@ def render_tile(z: int, x: int, y: int) -> bytes:
         blob = rt.spatial.scalar(sql)
         if blob:
             parts.append(bytes(blob))
-    del west, south, east, north
     return b"".join(parts)
+
+
+@lru_cache(maxsize=1)
+def _city_bounds_3857() -> Tuple[float, float, float, float]:
+    """City bbox (+2 km) in Web Mercator; tiles outside it are empty without touching the DB."""
+    from pyproj import Transformer
+    west, south, east, north = get_runtime().city["bbox"]
+    tr = Transformer.from_crs("EPSG:4326", "EPSG:3857", always_xy=True)
+    x0, y0 = tr.transform(west, south)
+    x1, y1 = tr.transform(east, north)
+    return x0 - 2000, y0 - 2000, x1 + 2000, y1 + 2000

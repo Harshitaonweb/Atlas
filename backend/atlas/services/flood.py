@@ -88,7 +88,7 @@ def summary(limit: int = 12) -> Dict[str, Any]:
         "pluvial_mean": np.average(g["pluvial_index"], weights=g["population"] + 1),
         "fluvial_mean": np.average(g["fluvial_index"], weights=g["population"] + 1),
         "lon": g["lon"].mean(), "lat": g["lat"].mean(),
-    }))
+    }), include_groups=False)
     by_area = by_area[by_area.index != "Unnamed area"].sort_values("pop_high_or_very_high", ascending=False)
     return {
         "distribution": distribution,
@@ -188,7 +188,7 @@ def rainfall_scenario(rain_mm_24h: float, drainage_mm_24h: float = 50.0, cn_perv
     by_area = land.assign(pond=pond, pclass=cls).groupby("area_name").apply(lambda g: pd.Series({
         "population_high_or_severe": g.loc[g["pclass"].isin(["high", "severe"]), "population"].sum(),
         "mean_ponding_mm": np.average(g["pond"], weights=g["population"] + 1),
-    }))
+    }), include_groups=False)
     by_area = by_area[by_area.index != "Unnamed area"].sort_values("population_high_or_severe", ascending=False)
     result: Dict[str, Any] = {
         "params": {"rain_mm_24h": rain_mm_24h, "drainage_mm_24h": drainage_mm_24h, "cn_pervious": cn_pervious},

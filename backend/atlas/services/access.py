@@ -68,7 +68,7 @@ def coverage(ftype: str, limit: int = 15) -> Dict[str, Any]:
         "population": g["population"].sum(),
         "uncovered_population": g.loc[~g["covered"], "population"].sum(),
         "mean_access": np.average(_metric(ftype, g), weights=g["population"] + 1e-6),
-    }))
+    }), include_groups=False)
     by_area = by_area[by_area.index != "Unnamed area"].sort_values("uncovered_population", ascending=False)
     unit = "min" if rt.access_types[ftype]["metric"] == "time" else "m"
     return {
