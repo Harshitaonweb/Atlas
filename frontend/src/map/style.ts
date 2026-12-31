@@ -12,8 +12,12 @@ export const EMPTY_FC: GeoJSON.FeatureCollection = { type: 'FeatureCollection', 
 /** Layers that respond to clicks, in priority order. */
 export const INTERACTIVE_LAYERS = ['facilities-circle', 'atlas-buildings', 'atlas-roads-hit', 'zones-fill'];
 
-/** Imagery attributions (shown by the map's attribution control). */
-const S2_ATTR = '<a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2023)';
+/**
+ * Imagery attributions (shown by the map's attribution control). The 2023 mosaic is CC BY-NC-SA 4.0 (non-commercial);
+ * commercial deployments must license EOxCloudless or switch the s2 source to the CC BY 4.0 `s2cloudless-2017_3857` layer.
+ */
+const S2_ATTR = '<a href="https://cloudless.eox.at">EOxCloudless 2023</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2023), '
+  + '<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>';
 const NIGHT_ATTR = 'Night lights: NASA Earth Observatory / NOAA NGDC VIIRS Black Marble via NASA GIBS';
 
 export function buildStyle(city: CityConfig): StyleSpecification {

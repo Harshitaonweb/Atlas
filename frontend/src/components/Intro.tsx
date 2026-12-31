@@ -6,17 +6,35 @@ import { api } from '../lib/api';
 import { fmtInt } from '../lib/format';
 import { useAtlas } from '../lib/store';
 import type { CityConfig } from '../lib/types';
+import type { Map as MlMap } from 'maplibre-gl';
 import { useMap } from '../map/MapProvider';
 import { INTRO_LIGHT, INTRO_SKY, modeLight, modeSky } from '../map/modes';
 import { PANEL_W } from './RightPanel';
 import { SIDEBAR_W } from './Sidebar';
 import { Logo } from './Logo';
 
-/** Padding that keeps the globe clear of the text column (desktop) or the text block (mobile). */
-const introPadding = () => {
+/**
+ * Globe placement: padding keeps it clear of the text column (desktop) or the measured text block (mobile), and the
+ * radius scales with the free area so the globe reads as the hero on large screens without touching the text.
+ */
+const introLayout = (text: HTMLElement | null) => {
   const w = window.innerWidth;
   const h = window.innerHeight;
-  return w >= 900 ? { left: Math.min(w * 0.46, 680), right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: Math.round(h * 0.42) };
+  if (w >= 900) {
+    const left = Math.min(w * 0.46, 680);
+    return { padding: { left, right: 0, top: 0, bottom: 0 }, radius: Math.min(h * 0.3, (w - left) * 0.34) };
+  }
+  const bottom = text ? Math.round(h - text.getBoundingClientRect().top + 12) : Math.round(h * 0.55);
+  return { padding: { left: 0, right: 0, top: 0, bottom }, radius: Math.max(80, Math.min((h - bottom) * 0.44, w * 0.43)) };
+};
+/**
+ * Zoom at which MapLibre's globe silhouette has `radius` px (pitch 0). The sphere radius is worldSize / 2π / cos(lat)
+ * and, seen from the camera-to-centre distance c, its silhouette is c·R / √(c² + 2cR); this solves that for R.
+ */
+const globeZoom = (map: MlMap, radius: number) => {
+  const c = map.getContainer().clientHeight / 2 / Math.tan((map.getVerticalFieldOfView() * Math.PI) / 360);
+  const r = (radius * radius + radius * Math.sqrt(radius * radius + c * c)) / c;
+  return Math.log2((r * 2 * Math.PI * Math.cos((map.getCenter().lat * Math.PI) / 180)) / 512);
 };
 /** Padding the workspace uses once the chrome is visible (see App). */
 const workspacePadding = () => (window.innerWidth >= 768
@@ -30,16 +48,26 @@ export default function Intro({ city }: { city: CityConfig }) {
   const reduceMotion = useAtlas((s) => s.reduceMotion);
   const [phase, setPhase] = useState<'globe' | 'flying'>('globe');
   const raf = useRef(0);
+  const textRef = useRef<HTMLDivElement>(null);
   const overview = useQuery({ queryKey: ['overview'], queryFn: api.overview, staleTime: Infinity });
 
   useEffect(() => {
     if (!map) return;
     map.setLight(INTRO_LIGHT);
     map.setSky(INTRO_SKY);
-    const pad = () => map.setPadding(introPadding());
-    pad();
-    window.addEventListener('resize', pad);
-    return () => window.removeEventListener('resize', pad);
+    let live = true;
+    const fit = () => {
+      if (!live) return;
+      const { padding, radius } = introLayout(textRef.current);
+      map.jumpTo({ padding, zoom: globeZoom(map, radius) });
+    };
+    fit();
+    document.fonts?.ready.then(fit); // web fonts can change the mobile text block height
+    window.addEventListener('resize', fit);
+    return () => {
+      live = false;
+      window.removeEventListener('resize', fit);
+    };
   }, [map]);
 
   useEffect(() => {
@@ -97,7 +125,7 @@ export default function Intro({ city }: { city: CityConfig }) {
           <div className="absolute inset-x-0 bottom-0 h-[62%] min-[900px]:hidden"
             style={{ background: 'linear-gradient(0deg, rgba(4,9,17,0.97) 45%, rgba(4,9,17,0) 100%)' }} />
 
-          <div className="pointer-events-auto absolute inset-x-6 bottom-8 flex flex-col gap-6 min-[900px]:inset-x-auto min-[900px]:bottom-auto min-[900px]:left-[7vw] min-[900px]:top-1/2 min-[900px]:max-w-[480px] min-[900px]:-translate-y-1/2">
+          <div ref={textRef} className="pointer-events-auto absolute inset-x-6 bottom-8 flex flex-col gap-6 min-[900px]:inset-x-auto min-[900px]:bottom-auto min-[900px]:left-[7vw] min-[900px]:top-1/2 min-[900px]:max-w-[480px] min-[900px]:-translate-y-1/2">
             <motion.div initial={{ x: -16, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.15, duration: 0.8 }}
               className="flex items-center gap-3">
               <Logo size={34} />

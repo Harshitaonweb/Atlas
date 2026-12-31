@@ -59,7 +59,7 @@ export default function RightPanel() {
       </motion.aside>
       {!panelOpen && (
         <button onClick={() => setPanelOpen(true)} aria-label="Open panel"
-          className="glass absolute bottom-20 right-3 z-20 flex items-center gap-2 rounded-full px-3.5 py-2 text-[12px] text-atlas-text-secondary hover:text-white md:bottom-auto md:right-3 md:top-[72px]">
+          className="glass absolute bottom-20 right-3 z-20 flex items-center gap-2 rounded-full px-3.5 py-2 text-[12px] text-atlas-text-secondary hover:text-white md:bottom-auto md:right-[60px] md:top-[68px]">
           <PanelRightOpen size={15} />{info.label}
         </button>
       )}

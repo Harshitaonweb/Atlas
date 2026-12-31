@@ -19,16 +19,18 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 5 * 60_000 } },
 });
 
-function useIsDesktop() {
-  const [d, setD] = useState(() => window.matchMedia('(min-width: 768px)').matches);
+function useViewportWidth() {
+  const [w, setW] = useState(() => window.innerWidth);
   useEffect(() => {
-    const m = window.matchMedia('(min-width: 768px)');
-    const on = () => setD(m.matches);
-    m.addEventListener('change', on);
-    return () => m.removeEventListener('change', on);
+    const on = () => setW(window.innerWidth);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
   }, []);
-  return d;
+  return w;
 }
+
+/** Map-area width below which the bottom-left legend stack would run into the centred mode dock (xl+ only). */
+const DOCK_CLEAR_W = 1130;
 
 const TOOL_HINT: Record<string, string> = {
   road_closure: 'Click road segments to close or reopen them',
@@ -39,9 +41,12 @@ const TOOL_HINT: Record<string, string> = {
 function Workspace({ city }: { city: CityConfig }) {
   const map = useMap();
   const { introDone, sidebarCollapsed, panelOpen, simTool, basemapError } = useAtlas();
-  const desktop = useIsDesktop();
+  const vw = useViewportWidth();
+  const desktop = vw >= 768;
   const left = desktop ? (sidebarCollapsed ? SIDEBAR_W.collapsed : SIDEBAR_W.open) : 0;
   const right = desktop && panelOpen ? PANEL_W : 0;
+  // With the dock showing (xl) and a narrow map area, lift the legend stack above the dock line.
+  const liftLegend = vw >= 1280 && vw - left - right < DOCK_CLEAR_W;
 
   useEffect(() => {
     if (!map || !introDone) return;
@@ -74,7 +79,8 @@ function Workspace({ city }: { city: CityConfig }) {
                   </div>
                 </div>
               )}
-              <div className="absolute bottom-3 left-3 hidden flex-col items-start gap-2 md:flex">
+              <div className="absolute left-3 hidden flex-col items-start gap-2 transition-[bottom] duration-300 md:flex"
+                style={{ bottom: liftLegend ? 62 : 12 }}>
                 <Legend />
                 <Coordinates />
               </div>

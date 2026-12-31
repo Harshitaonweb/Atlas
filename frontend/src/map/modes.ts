@@ -7,11 +7,12 @@ type Paint = Record<string, unknown>;
 
 const SELECTED = ['boolean', ['feature-state', 'selected'], false] as ExpressionSpecification;
 
-// Realistic: warm concrete/plaster tones (render style only), lighter roofs on taller blocks.
+// Realistic: plaster, bare-concrete and weathered-paint tones varied per building (render style only, not data),
+// lighter roofs on taller blocks.
 const BUILDING_REAL: ExpressionSpecification = ['case', SELECTED, '#19C5F0',
   ['interpolate', ['linear'], ['get', 'h'], 3,
-    ['match', ['%', ['id'], 4], 0, '#cbbfae', 1, '#c2b8aa', 2, '#d3c6b3', '#bdb5a9'],
-    14, ['match', ['%', ['id'], 4], 0, '#d9d0c2', 1, '#d1cabf', 2, '#ddd2c1', '#cdc8bf'],
+    ['match', ['%', ['id'], 6], 0, '#cbbfae', 1, '#b8b3aa', 2, '#d5c9b5', 3, '#c6ae98', 4, '#bdb7a5', '#cfc6b8'],
+    14, ['match', ['%', ['id'], 6], 0, '#d9d0c2', 1, '#c9c6bf', 2, '#e0d6c4', 3, '#d3c0ad', 4, '#cdc9bb', '#dcd5ca'],
     40, '#e8e4dc']] as ExpressionSpecification;
 // Dark digital twin: height-shaded blue with bright tall roofs.
 const BUILDING_TWIN: ExpressionSpecification = ['case', SELECTED, '#19C5F0',

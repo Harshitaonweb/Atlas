@@ -52,7 +52,7 @@ function CtrlButton({ onClick, title, active, children }: { onClick: () => void;
 
 export function MapControls({ city }: { city: CityConfig }) {
   const map = useMap();
-  const { is3D, set3D, layers, toggleLayer } = useAtlas();
+  const { is3D, set3D, layers, toggleLayer, mapMode, setMapMode, zoneOverlay } = useAtlas();
   const [bearing, setBearing] = useState(0);
   const [showLayers, setShowLayers] = useState(false);
   const [full, setFull] = useState(false);
@@ -96,6 +96,22 @@ export function MapControls({ city }: { city: CityConfig }) {
         {showLayers && (
           <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
             className="glass w-56 rounded-2xl p-3 text-sm">
+            {/* Below xl the mode dock is hidden, so the views live here. */}
+            <div className="mb-3 xl:hidden">
+              <p className="label mb-2">View</p>
+              <div className="grid grid-cols-2 gap-1">
+                {DOCK.map(({ mode, label, icon: Icon }) => {
+                  const active = mapMode === mode && !zoneOverlay;
+                  return (
+                    <button key={mode} onClick={() => setMapMode(mode)} title={MODE_INFO[mode].label}
+                      className={clsx('flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] transition-colors',
+                        active ? 'bg-atlas-cyan/[0.14] text-white' : 'text-atlas-text-secondary hover:bg-white/5 hover:text-white')}>
+                      <Icon size={13} className={clsx(active && 'text-atlas-cyan')} />{label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
             <p className="label mb-2">Layers</p>
             {LAYER_LABELS.map(([g, label]) => (
               <label key={g} className="flex cursor-pointer items-center gap-2 py-1 text-[13px] text-atlas-text-secondary hover:text-white">
