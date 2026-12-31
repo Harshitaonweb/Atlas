@@ -1,0 +1,18 @@
+INFO:     Started server process [23944]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+2026-12-31 18:02:46,284 INFO atlas.runtime: City runtime ready in 0.6s: 2844 zones, 856 facilities, 19418 segments, graph 15156/36587
+INFO:     127.0.0.1:51653 - "GET /api/city HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51672 - "GET /api/city HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51690 - "GET /api/cities/current HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51691 - "GET /api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51732 - "GET /api/cities/current HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51733 - "GET /api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51754 - "GET /api/layers/localities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51753 - "GET /api/layers/facilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51752 - "GET /api/layers/zones HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51808 - "GET /api/cities/current HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51809 - "GET /api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51811 - "GET /api/layers/localities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51810 - "GET /api/layers/facilities HTTP/1.1" 200 OK

@@ -1,0 +1,93 @@
+
+  VITE v5.4.21  ready in 151 ms
+
+  ➜  Local:   http://127.0.0.1:3000/
+  ➜  press h + enter to show help
+5:39:57 PM [vite] hmr update /src/map/MapCanvas.tsx, /src/index.css
+6:11:35 PM [vite] hmr update /src/index.css, /src/map/MapCanvas.tsx
+6:11:35 PM [vite] hmr update /src/index.css, /src/map/MapCanvas.tsx
+6:23:48 PM [vite] hmr update /src/index.css, /src/map/MapCanvas.tsx
+6:23:48 PM [vite] hmr update /src/map/MapCanvas.tsx, /src/index.css
+6:37:55 PM [vite] hmr update /src/modules/AtlasAI.tsx, /src/index.css
+6:37:55 PM [vite] hmr update /src/components/RightPanel.tsx, /src/index.css
+6:37:55 PM [vite] hmr update /src/App.tsx, /src/index.css, /src/components/Intro.tsx, /src/map/MapChrome.tsx, /src/map/MapCanvas.tsx, /src/components/Sidebar.tsx, /src/components/RightPanel.tsx, /src/components/TopBar.tsx, /src/components/Inspector.tsx, /src/modules/AtlasAI.tsx, /src/modules/CommandCentre.tsx, /src/modules/Flood.tsx, /src/modules/Environment.tsx, /src/modules/DigitalEarth.tsx, /src/modules/Infrastructure.tsx, /src/modules/Settings.tsx, /src/modules/Traffic.tsx, /src/modules/TimeMachine.tsx, /src/modules/Reports.tsx, /src/modules/SimulationLab.tsx
+6:37:55 PM [vite] hmr update /src/modules/TimeMachine.tsx, /src/index.css
+6:38:20 PM [vite] hmr update /src/components/RightPanel.tsx, /src/index.css
+6:38:20 PM [vite] hmr update /src/components/RightPanel.tsx, /src/index.css
+6:38:42 PM [vite] hmr update /src/modules/SimulationLab.tsx, /src/index.css
+8:54:17 PM [vite] hmr update /src/modules/SimulationLab.tsx, /src/index.css
+9:06:29 PM [vite] hmr update /src/map/MapCanvas.tsx, /src/index.css
+9:50:18 AM [vite] hmr update /src/index.css, /src/map/MapCanvas.tsx
+9:52:55 AM [vite] hmr update /src/index.css, /src/map/MapCanvas.tsx
+10:08:08 AM [vite] page reload src/lib/types.ts
+10:08:08 AM [vite] hmr update /src/App.tsx, /src/index.css, /src/components/Intro.tsx, /src/map/MapChrome.tsx, /src/map/MapCanvas.tsx, /src/components/Sidebar.tsx, /src/components/RightPanel.tsx, /src/components/TopBar.tsx, /src/components/Inspector.tsx, /src/modules/AtlasAI.tsx, /src/modules/CommandCentre.tsx, /src/modules/Flood.tsx, /src/modules/Environment.tsx, /src/modules/DigitalEarth.tsx, /src/modules/Infrastructure.tsx, /src/modules/Settings.tsx, /src/modules/Traffic.tsx, /src/modules/TimeMachine.tsx, /src/modules/Reports.tsx, /src/modules/SimulationLab.tsx
+10:08:08 AM [vite] hmr invalidate /src/components/Sidebar.tsx Could not Fast Refresh ("MODULES" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+10:08:08 AM [vite] hmr update /src/App.tsx, /src/index.css, /src/components/RightPanel.tsx
+5:35:26 PM [vite] hmr update /src/components/Intro.tsx, /src/index.css
+5:36:14 PM [vite] hmr update /src/components/Sidebar.tsx, /src/index.css
+5:36:24 PM [vite] hmr update /src/components/RightPanel.tsx, /src/index.css
+5:37:34 PM [vite] hmr update /src/map/MapChrome.tsx, /src/index.css
+5:38:19 PM [vite] hmr update /src/map/MapChrome.tsx, /src/index.css
+5:38:19 PM [vite] hmr update /src/App.tsx, /src/index.css, /src/components/Intro.tsx, /src/map/MapChrome.tsx, /src/map/MapCanvas.tsx, /src/components/Sidebar.tsx, /src/components/RightPanel.tsx, /src/components/TopBar.tsx, /src/components/Inspector.tsx, /src/modules/AtlasAI.tsx, /src/modules/CommandCentre.tsx, /src/modules/Flood.tsx, /src/modules/Environment.tsx, /src/modules/DigitalEarth.tsx, /src/modules/Infrastructure.tsx, /src/modules/Settings.tsx, /src/modules/Traffic.tsx, /src/modules/TimeMachine.tsx, /src/modules/Reports.tsx, /src/modules/SimulationLab.tsx
+5:38:19 PM [vite] hmr update /src/modules/DigitalEarth.tsx, /src/index.css
+5:38:19 PM [vite] hmr update /src/components/TopBar.tsx, /src/index.css
+5:38:19 PM [vite] hmr update /src/App.tsx, /src/index.css
+5:39:09 PM [vite] hmr update /src/index.css
+5:48:50 PM [vite] hmr update /src/index.css, /src/map/MapCanvas.tsx
+5:48:50 PM [vite] hmr update /src/map/MapCanvas.tsx, /src/index.css
+5:48:50 PM [vite] hmr update /src/index.css
+5:49:29 PM [vite] hmr update /src/map/MapCanvas.tsx, /src/index.css
+5:49:29 PM [vite] hmr update /src/components/Intro.tsx, /src/index.css
+5:49:29 PM [vite] hmr update /src/App.tsx, /src/index.css
+6:01:28 PM [vite] hmr update /src/index.css, /src/map/MapCanvas.tsx, /src/components/Intro.tsx
+6:01:29 PM [vite] hmr update /src/components/Intro.tsx, /src/index.css
+6:01:29 PM [vite] hmr update /src/components/Intro.tsx, /src/index.css
+6:01:30 PM [vite] hmr update /src/index.css, /src/map/MapCanvas.tsx
+6:01:33 PM [vite] hmr update /src/index.css, /src/map/MapCanvas.tsx
+6:04:04 PM [vite] hmr update /src/components/ErrorBoundary.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/components/Inspector.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/components/Intro.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/components/Logo.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/components/TopBar.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/index.css, /src/modules/Analytics.tsx, /src/modules/Flood.tsx, /src/modules/Environment.tsx, /src/modules/Traffic.tsx, /src/modules/TimeMachine.tsx
+6:04:04 PM [vite] hmr update /src/components/ui.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/index.css, /src/map/MapChrome.tsx, /src/map/MapCanvas.tsx, /src/modules/Analytics.tsx, /src/modules/CommandCentre.tsx, /src/modules/Flood.tsx, /src/modules/Environment.tsx, /src/modules/DigitalEarth.tsx, /src/modules/Infrastructure.tsx, /src/modules/Settings.tsx, /src/modules/Traffic.tsx, /src/modules/TimeMachine.tsx, /src/modules/Reports.tsx, /src/modules/SimulationLab.tsx
+6:04:04 PM [vite] page reload src/lib/types.ts
+6:04:04 PM [vite] hmr update /src/map/MapCanvas.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/map/MapProvider.tsx, /src/index.css
+6:04:04 PM [vite] page reload src/map/modes.ts
+6:04:04 PM [vite] hmr update /src/map/MapChrome.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/modules/Analytics.tsx, /src/index.css
+6:04:04 PM [vite] page reload src/map/style.ts
+6:04:04 PM [vite] hmr update /src/modules/AtlasAI.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/modules/DigitalEarth.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/modules/CommandCentre.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/modules/Flood.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/modules/Environment.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/modules/Infrastructure.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/modules/Settings.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/modules/Reports.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/modules/SimulationLab.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/modules/TimeMachine.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/modules/Traffic.tsx, /src/index.css
+6:04:04 PM [vite] hmr update /src/index.css, /src/components/RightPanel.tsx
+6:04:04 PM [vite] Pre-transform error: Failed to load url /src/modules/index.ts (resolved id: /Users/harshita/Atlas/frontend/src/modules/index.ts) in /Users/harshita/Atlas/frontend/src/components/RightPanel.tsx. Does the file exist?
+6:04:04 PM [vite] Pre-transform error: Failed to load url /src/components/ErrorBoundary.tsx (resolved id: /Users/harshita/Atlas/frontend/src/components/ErrorBoundary.tsx) in /Users/harshita/Atlas/frontend/src/components/RightPanel.tsx. Does the file exist?
+6:04:04 PM [vite] Pre-transform error: Failed to load url /src/components/Inspector.tsx (resolved id: /Users/harshita/Atlas/frontend/src/components/Inspector.tsx) in /Users/harshita/Atlas/frontend/src/components/RightPanel.tsx. Does the file exist?
+6:04:04 PM [vite] Pre-transform error: Failed to load url /src/map/MapProvider.tsx (resolved id: /Users/harshita/Atlas/frontend/src/map/MapProvider.tsx) in /Users/harshita/Atlas/frontend/src/App.tsx. Does the file exist?
+6:04:04 PM [vite] Pre-transform error: Failed to load url /src/map/MapCanvas.tsx (resolved id: /Users/harshita/Atlas/frontend/src/map/MapCanvas.tsx) in /Users/harshita/Atlas/frontend/src/App.tsx. Does the file exist?
+6:04:04 PM [vite] Pre-transform error: Failed to load url /src/map/MapChrome.tsx (resolved id: /Users/harshita/Atlas/frontend/src/map/MapChrome.tsx) in /Users/harshita/Atlas/frontend/src/App.tsx. Does the file exist?
+6:04:04 PM [vite] Pre-transform error: Failed to load url /src/components/Intro.tsx (resolved id: /Users/harshita/Atlas/frontend/src/components/Intro.tsx) in /Users/harshita/Atlas/frontend/src/App.tsx. Does the file exist?
+6:04:04 PM [vite] Pre-transform error: Failed to load url /src/components/TopBar.tsx (resolved id: /Users/harshita/Atlas/frontend/src/components/TopBar.tsx) in /Users/harshita/Atlas/frontend/src/App.tsx. Does the file exist?
+6:04:04 PM [vite] Pre-transform error: Failed to load url /src/components/ui.tsx (resolved id: /Users/harshita/Atlas/frontend/src/components/ui.tsx) in /Users/harshita/Atlas/frontend/src/App.tsx. Does the file exist?
+6:04:04 PM [vite] Pre-transform error: Failed to load url /src/components/Logo.tsx (resolved id: /Users/harshita/Atlas/frontend/src/components/Logo.tsx) in /Users/harshita/Atlas/frontend/src/App.tsx. Does the file exist?
+6:04:12 PM [vite] hmr update /src/App.tsx, /src/index.css
+6:04:12 PM [vite] hmr update /src/components/RightPanel.tsx, /src/index.css
+6:04:12 PM [vite] changed tsconfig file detected: /Users/harshita/Atlas/frontend/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+6:04:12 PM [vite] hmr update /src/components/Sidebar.tsx, /src/index.css
+6:04:12 PM [vite] hmr update /src/index.css
+6:04:12 PM [vite] hmr update /src/App.tsx, /src/index.css
+6:04:12 PM [vite] hmr update /src/App.tsx, /src/index.css, /src/components/Sidebar.tsx, /src/components/RightPanel.tsx
+6:04:12 PM [vite] vite.config.ts changed, restarting server...
+Re-optimizing dependencies because lockfile has changed
+6:04:12 PM [vite] server restarted.

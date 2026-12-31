@@ -1,0 +1,8 @@
+2026-12-31 09:40:38,748 INFO root: === step heights ===
+2026-12-31 09:40:42,371 INFO pipeline: Open Buildings 2.5D 2023: 4 tiles intersect the study area
+2026-12-31 09:40:50,774 INFO pipeline:   read 39f2c_2023_06_30 -> 1908x1006 px
+2026-12-31 09:40:57,506 INFO pipeline:   read 39f2c_2023_06_30 -> 1388x1006 px
+2026-12-31 09:41:10,609 INFO pipeline:   read 39ed4_2023_06_30 -> 2676x2262 px
+2026-12-31 09:41:16,239 INFO pipeline:   read 39ed4_2023_06_30 -> 620x2262 px
+2026-12-31 09:41:17,909 INFO pipeline: Height raster 3296x2262; presence>0.5 on 20.2% of pixels; median height there 7.4 m
+2026-12-31 09:41:17,910 INFO root: === step heights done in 39s ===

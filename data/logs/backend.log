@@ -1,0 +1,84 @@
+INFO:     Started server process [22951]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+2026-12-31 17:39:37,973 INFO atlas.runtime: City runtime ready in 0.6s: 2844 zones, 856 facilities, 19418 segments, graph 15156/36587
+INFO:     127.0.0.1:50352 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50353 - "GET /api/cities/current HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50354 - "GET /api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50389 - "GET /api/cities/current HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50390 - "GET /api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50393 - "GET /api/layers/localities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50392 - "GET /api/layers/facilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50391 - "GET /api/layers/zones HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50426 - "GET /api/cities/current HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50427 - "GET /api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50429 - "GET /api/layers/localities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50428 - "GET /api/layers/facilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50440 - "GET /api/cities/current HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50441 - "GET /api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50443 - "GET /api/layers/localities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50442 - "GET /api/layers/facilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50454 - "GET /api/cities/current HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50455 - "GET /api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50457 - "GET /api/layers/localities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50456 - "GET /api/layers/facilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50578 - "GET /api/cities/current HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50582 - "GET /api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50584 - "GET /api/analysis/flood HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50587 - "GET /api/analysis/access?facility_type=fire_station HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50589 - "GET /api/analysis/access?facility_type=school HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50585 - "GET /api/traffic/synthetic?hour=17&weekend=false HTTP/1.1" 200 OK
+2026-12-31 17:43:42,705 INFO httpx: HTTP Request: GET https://api.open-meteo.com/v1/forecast?latitude=25.611&longitude=85.1376&timezone=Asia%2FKolkata&current=temperature_2m%2Crelative_humidity_2m%2Capparent_temperature%2Cprecipitation%2Crain%2Cweather_code%2Ccloud_cover%2Cpressure_msl%2Cwind_speed_10m%2Cwind_direction_10m%2Cis_day&hourly=temperature_2m%2Crelative_humidity_2m%2Cprecipitation%2Cprecipitation_probability%2Cweather_code%2Cwind_speed_10m&daily=precipitation_sum%2Ctemperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_probability_max%2Cweather_code&past_days=7&forecast_days=7 "HTTP/1.1 200 OK"
+2026-12-31 17:43:42,707 INFO httpx: HTTP Request: GET https://air-quality-api.open-meteo.com/v1/air-quality?latitude=25.611&longitude=85.1376&timezone=Asia%2FKolkata&current=pm2_5%2Cpm10%2Cnitrogen_dioxide%2Cozone%2Csulphur_dioxide%2Ccarbon_monoxide%2Cus_aqi%2Ceuropean_aqi&hourly=pm2_5%2Cpm10%2Cnitrogen_dioxide%2Cozone%2Csulphur_dioxide%2Ccarbon_monoxide&past_days=7&forecast_days=4 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:50583 - "GET /api/environment/air-quality HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50580 - "GET /api/alerts HTTP/1.1" 200 OK
+2026-12-31 17:43:42,761 INFO httpx: HTTP Request: GET https://api.open-meteo.com/v1/forecast?latitude=25.611&longitude=85.1376&timezone=Asia%2FKolkata&current=temperature_2m%2Crelative_humidity_2m%2Capparent_temperature%2Cprecipitation%2Crain%2Cweather_code%2Ccloud_cover%2Cpressure_msl%2Cwind_speed_10m%2Cwind_direction_10m%2Cis_day&hourly=temperature_2m%2Crelative_humidity_2m%2Cprecipitation%2Cprecipitation_probability%2Cweather_code%2Cwind_speed_10m&daily=precipitation_sum%2Ctemperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_probability_max%2Cweather_code&past_days=7&forecast_days=7 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:50579 - "GET /api/environment/weather HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50596 - "GET /api/layers/zones HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50600 - "GET /api/layers/facilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50601 - "GET /api/layers/localities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50608 - "GET /api/tiles/12/3017/1745.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50610 - "GET /api/tiles/12/3016/1745.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50604 - "GET /api/tiles/14/12067/6984.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50606 - "GET /api/tiles/13/6034/3492.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50603 - "GET /api/tiles/14/12066/6984.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50614 - "GET /api/tiles/15/24132/13971.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50616 - "GET /api/tiles/15/24133/13970.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50620 - "GET /api/tiles/15/24133/13971.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50612 - "GET /api/tiles/15/24132/13970.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50626 - "GET /api/tiles/13/6035/3492.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50618 - "GET /api/tiles/15/24132/13972.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50624 - "GET /api/tiles/15/24134/13972.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50622 - "GET /api/tiles/15/24133/13972.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50602 - "GET /api/tiles/14/12067/6985.pbf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50628 - "GET /api/tiles/15/24135/13972.pbf HTTP/1.1" 200 OK
+2026-12-31 17:44:35,475 INFO httpx: HTTP Request: GET https://archive-api.open-meteo.com/v1/archive?latitude=25.611&longitude=85.1376&timezone=Asia%2FKolkata&start_date=1996-01-01&end_date=2026-12-24&daily=precipitation_sum "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:50679 - "GET /api/environment/rainfall-history?years=30 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50688 - "GET /api/traffic/synthetic?hour=17&weekend=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50689 - "GET /api/traffic/profile?weekend=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50913 - "GET /api/cities/current HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50914 - "GET /api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50915 - "GET /api/layers/zones HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50917 - "GET /api/layers/localities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50916 - "GET /api/layers/facilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51056 - "GET /api/cities/current HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51060 - "GET /api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51065 - "GET /api/layers/zones HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51067 - "GET /api/layers/localities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51066 - "GET /api/layers/facilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51150 - "GET /api/cities/current HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51152 - "GET /api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51156 - "GET /api/layers/zones HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51158 - "GET /api/layers/localities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51157 - "GET /api/layers/facilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51359 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51425 - "GET /api/cities/current HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51426 - "GET /api/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51427 - "GET /api/layers/zones HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51429 - "GET /api/layers/localities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51428 - "GET /api/layers/facilities HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [22951]

@@ -1,0 +1,117 @@
+{
+  "dem_copernicus_glo30": {
+    "provider": "ESA / Copernicus (GLO-30 DSM, AWS Open Data)",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N25_00_E085_00_DEM/Copernicus_DSM_COG_10_N25_00_E085_00_DEM.tif",
+    "license": "Copernicus DEM licence (free use with attribution)",
+    "notes": "Digital SURFACE model: includes buildings and trees; ~30 m resolution.",
+    "file": "dem_copernicus_glo30.tif",
+    "retrieved_at": "2026-12-29T14:29:31+00:00"
+  },
+  "worldpop_2000_unconstrained_1km": {
+    "provider": "WorldPop, University of Southampton",
+    "url": "https://data.worldpop.org/GIS/Population/Global_2000_2020_1km/2000/IND/ind_ppp_2000_1km_Aggregated.tif",
+    "license": "CC BY 4.0",
+    "description": "WorldPop 2000 unconstrained top-down, 1 km aggregated",
+    "file": "worldpop_2000_unconstrained_1km.tif",
+    "retrieved_at": "2026-12-29T14:30:46+00:00"
+  },
+  "worldpop_2005_unconstrained_1km": {
+    "provider": "WorldPop, University of Southampton",
+    "url": "https://data.worldpop.org/GIS/Population/Global_2000_2020_1km/2005/IND/ind_ppp_2005_1km_Aggregated.tif",
+    "license": "CC BY 4.0",
+    "description": "WorldPop 2005 unconstrained top-down, 1 km aggregated",
+    "file": "worldpop_2005_unconstrained_1km.tif",
+    "retrieved_at": "2026-12-29T14:32:23+00:00"
+  },
+  "worldpop_2010_unconstrained_1km": {
+    "provider": "WorldPop, University of Southampton",
+    "url": "https://data.worldpop.org/GIS/Population/Global_2000_2020_1km/2010/IND/ind_ppp_2010_1km_Aggregated.tif",
+    "license": "CC BY 4.0",
+    "description": "WorldPop 2010 unconstrained top-down, 1 km aggregated",
+    "file": "worldpop_2010_unconstrained_1km.tif",
+    "retrieved_at": "2026-12-29T14:33:40+00:00"
+  },
+  "worldpop_2015_unconstrained_1km": {
+    "provider": "WorldPop, University of Southampton",
+    "url": "https://data.worldpop.org/GIS/Population/Global_2000_2020_1km/2015/IND/ind_ppp_2015_1km_Aggregated.tif",
+    "license": "CC BY 4.0",
+    "description": "WorldPop 2015 unconstrained top-down, 1 km aggregated",
+    "file": "worldpop_2015_unconstrained_1km.tif",
+    "retrieved_at": "2026-12-29T14:34:47+00:00"
+  },
+  "worldpop_2020_unconstrained_1km": {
+    "provider": "WorldPop, University of Southampton",
+    "url": "https://data.worldpop.org/GIS/Population/Global_2000_2020_1km/2020/IND/ind_ppp_2020_1km_Aggregated.tif",
+    "license": "CC BY 4.0",
+    "description": "WorldPop 2020 unconstrained top-down, 1 km aggregated",
+    "file": "worldpop_2020_unconstrained_1km.tif",
+    "retrieved_at": "2026-12-29T14:38:09+00:00"
+  },
+  "openstreetmap": {
+    "provider": "OpenStreetMap contributors via Overpass API (OSMnx)",
+    "url": "https://overpass-api.de/api/interpreter",
+    "license": "ODbL 1.0",
+    "notes": "Drive network + water, green, facilities, places, landmarks, rail. Raw Overpass responses cached in overpass_cache/.",
+    "free_flow_speed_assumptions_kph": {
+      "motorway": 60,
+      "motorway_link": 45,
+      "trunk": 45,
+      "trunk_link": 35,
+      "primary": 40,
+      "primary_link": 30,
+      "secondary": 35,
+      "secondary_link": 28,
+      "tertiary": 30,
+      "tertiary_link": 25,
+      "unclassified": 25,
+      "residential": 20,
+      "living_street": 10,
+      "service": 15,
+      "road": 20
+    },
+    "retrieved_at": "2026-12-29T14:38:39+00:00"
+  },
+  "overture_buildings": {
+    "provider": "Overture Maps Foundation",
+    "release": "2026-12-16.0",
+    "url": "s3://overturemaps-us-west-2/release/2026-12-16.0/theme=buildings/type=building/",
+    "license": "ODbL 1.0 (OSM-derived) / CDLA-Permissive-2.0 (ML-derived); see Overture attribution",
+    "rows": 174140,
+    "file": "overture_buildings.parquet",
+    "retrieved_at": "2026-12-29T14:42:56+00:00"
+  },
+  "overture_divisions": {
+    "provider": "Overture Maps Foundation",
+    "release": "2026-12-16.0",
+    "url": "s3://overturemaps-us-west-2/release/2026-12-16.0/theme=divisions/",
+    "license": "ODbL 1.0",
+    "notes": "Neighbourhood/locality names used to label analysis zones.",
+    "retrieved_at": "2026-12-29T14:43:38+00:00"
+  },
+  "geonames": {
+    "provider": "GeoNames",
+    "url": "https://download.geonames.org/export/dump/IN.zip",
+    "license": "CC BY 4.0",
+    "rows": 110,
+    "notes": "Populated-place points (PPL, PPLX) used to name analysis zones.",
+    "retrieved_at": "2026-12-29T15:27:27+00:00"
+  },
+  "overture_places": {
+    "provider": "Overture Maps Foundation (Places)",
+    "release": "2026-12-16.0",
+    "url": "s3://overturemaps-us-west-2/release/2026-12-16.0/theme=places/",
+    "license": "CDLA-Permissive-2.0",
+    "rows": 725,
+    "notes": "Facility categories only, confidence >= 0.75; supplements OSM.",
+    "retrieved_at": "2026-12-29T15:27:53+00:00"
+  },
+  "open_buildings_25d": {
+    "provider": "Google Research — Open Buildings 2.5D Temporal",
+    "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/",
+    "year": 2023,
+    "license": "CC BY 4.0 or ODbL v1.0 (user's choice)",
+    "notes": "Building height and presence at ~4 m effective resolution, estimated from Sentinel-2.",
+    "file": "open_buildings_25d_2023_4m.tif",
+    "retrieved_at": "2026-12-31T04:11:17+00:00"
+  }
+}
