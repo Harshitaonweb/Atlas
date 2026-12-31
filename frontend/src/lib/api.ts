@@ -1,113 +1,76 @@
-// ATLAS API Client
-import { CityConfig, WeatherData, AirQualityData, Alert, CityStatistics } from '@/types';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// Thin client for the ATLAS API. All calls go through the Vite proxy (/api -> backend).
+import type { ChatTurn, CityConfig, MapAction, SearchResult } from './types';
 
-const API_BASE = '/api';
-
-async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+export class ApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
   }
-
-  return response.json();
 }
 
-// City API
-export const cityApi = {
-  getConfig: () => fetchJson<CityConfig>(`${API_BASE}/cities/current`),
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, {
+      ...init,
+      headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
+    });
+  } catch {
+    throw new ApiError(0, 'ATLAS backend is not reachable. Start it with: cd backend && uvicorn atlas.main:app --port 8000');
+  }
+  if (!res.ok) {
+    let detail = res.statusText;
+    try {
+      const body = await res.json();
+      detail = typeof body.detail === 'string' ? body.detail : JSON.stringify(body.detail);
+    } catch {
+      /* body was not JSON */
+    }
+    throw new ApiError(res.status, detail);
+  }
+  return res.json() as Promise<T>;
+}
 
-  listCities: () => fetchJson<CityConfig[]>(`${API_BASE}/cities`),
+const get = <T,>(path: string) => request<T>(path);
+const post = <T,>(path: string, body?: unknown) =>
+  request<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) });
 
-  getStatistics: () => fetchJson<CityStatistics>(`${API_BASE}/cities/statistics`),
+export const api = {
+  health: () => get<any>('/health'),
+  city: () => get<CityConfig>('/cities/current'),
+  overview: () => get<any>('/overview'),
+  sources: () => get<any>('/sources'),
+  alerts: () => get<any>('/alerts'),
+  search: (q: string) => get<{ results: SearchResult[] }>(`/search?q=${encodeURIComponent(q)}`),
+  feature: (kind: string, id: number) => get<any>(`/features/${kind}/${id}`),
+  featureAt: (lon: number, lat: number) => get<any>(`/features/at?lon=${lon}&lat=${lat}`),
+  weather: () => get<any>('/environment/weather'),
+  air: () => get<any>('/environment/air-quality'),
+  rainfallHistory: (years = 30) => get<any>(`/environment/rainfall-history?years=${years}`),
+  traffic: (hour: number, weekend: boolean) => get<any>(`/traffic/synthetic?hour=${hour}&weekend=${weekend}`),
+  trafficProfile: (weekend: boolean) => get<any>(`/traffic/profile?weekend=${weekend}`),
+  flood: () => get<any>('/analysis/flood'),
+  floodPresets: (drainage: number) => get<any>(`/analysis/flood/presets?drainage_mm_24h=${drainage}`),
+  access: (type: string) => get<any>(`/analysis/access?facility_type=${type}`),
+  nearest: (lon: number, lat: number, type: string) => get<any>(`/analysis/nearest?lon=${lon}&lat=${lat}&facility_type=${type}`),
+  optimalSites: (type: string, count = 3) => get<any>(`/analysis/optimal-sites?facility_type=${type}&count=${count}`),
+  compare: (a: string, b: string) => get<any>(`/analysis/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`),
+  areas: () => get<{ areas: string[] }>('/analysis/areas'),
+  simClosure: (segment_ids: number[]) => post<any>('/simulations/road-closure', { segment_ids }),
+  simRainfall: (rain_mm_24h: number, drainage_mm_24h: number) => post<any>('/simulations/rainfall', { rain_mm_24h, drainage_mm_24h }),
+  simGrowth: (growth_pct: number, selection: Record<string, unknown>) => post<any>('/simulations/population-growth', { growth_pct, selection }),
+  simFacility: (facility_type: string, lon: number, lat: number) => post<any>('/simulations/new-facility', { facility_type, lon, lat }),
+  scenarios: () => get<{ scenarios: any[] }>('/scenarios'),
+  scenario: (id: string) => get<any>(`/scenarios/${id}`),
+  saveScenario: (body: { type: string; name: string; params: unknown; summary: unknown; result: unknown }) => post<any>('/scenarios', body),
+  deleteScenario: (id: string) => request<any>(`/scenarios/${id}`, { method: 'DELETE' }),
+  timeMachine: (target: number, growth: number | null) =>
+    get<any>(`/time-machine?target_year=${target}${growth === null ? '' : `&annual_growth_pct=${growth}`}`),
+  report: (focus = 'infrastructure priorities') => post<any>(`/reports?focus=${encodeURIComponent(focus)}`),
+  aiStatus: () => get<any>('/ai/status'),
+  chat: (messages: Pick<ChatTurn, 'role' | 'content'>[], context: Record<string, unknown>) =>
+    post<{ answer: string; mode: 'llm' | 'rules'; steps: any[]; evidence: any[]; map_actions: MapAction[]; duration_ms: number }>(
+      '/ai/chat', { messages, context }),
 };
 
-// Weather API
-export const weatherApi = {
-  getCurrent: (lat: number, lon: number) =>
-    fetchJson<WeatherData>(`${API_BASE}/weather/current?lat=${lat}&lon=${lon}`),
-
-  getForecast: (lat: number, lon: number, days = 7) =>
-    fetchJson<WeatherData[]>(`${API_BASE}/weather/forecast?lat=${lat}&lon=${lon}&days=${days}`),
-
-  getHistorical: (lat: number, lon: number, startDate: string, endDate: string) =>
-    fetchJson<WeatherData[]>(
-      `${API_BASE}/weather/historical?lat=${lat}&lon=${lon}&start=${startDate}&end=${endDate}`
-    ),
-};
-
-// Air Quality API
-export const airQualityApi = {
-  getCurrent: (lat: number, lon: number) =>
-    fetchJson<AirQualityData>(`${API_BASE}/air-quality/current?lat=${lat}&lon=${lon}`),
-
-  getNearest: (lat: number, lon: number) =>
-    fetchJson<AirQualityData>(`${API_BASE}/air-quality/nearest?lat=${lat}&lon=${lon}`),
-
-  getHistorical: (lat: number, lon: number, days = 7) =>
-    fetchJson<AirQualityData[]>(`${API_BASE}/air-quality/historical?lat=${lat}&lon=${lon}&days=${days}`),
-};
-
-// Alerts API
-export const alertsApi = {
-  list: () => fetchJson<Alert[]>(`${API_BASE}/alerts`),
-
-  acknowledge: (id: string) =>
-    fetchJson<{ success: boolean }>(`${API_BASE}/alerts/${id}/acknowledge`, { method: 'POST' }),
-};
-
-// Geospatial API
-export const geoApi = {
-  search: (query: string) =>
-    fetchJson<{ results: Array<{ id: string; name: string; location: [number, number]; type: string }> }>(
-      `${API_BASE}/geo/search?q=${encodeURIComponent(query)}`
-    ),
-
-  getFeature: (type: string, id: string) =>
-    fetchJson<unknown>(`${API_BASE}/geo/features/${type}/${id}`),
-
-  getBuildings: (bounds?: string) =>
-    fetchJson<unknown>(`${API_BASE}/geo/buildings${bounds ? `?bounds=${bounds}` : ''}`),
-
-  getRoads: (bounds?: string) =>
-    fetchJson<unknown>(`${API_BASE}/geo/roads${bounds ? `?bounds=${bounds}` : ''}`),
-};
-
-// Simulation API
-export const simulationApi = {
-  runRoadClosure: (roadId: string) =>
-    fetchJson<unknown>(`${API_BASE}/simulations/road-closure`, {
-      method: 'POST',
-      body: JSON.stringify({ roadId }),
-    }),
-
-  runRainfall: (intensity: 'moderate' | 'heavy' | 'extreme') =>
-    fetchJson<unknown>(`${API_BASE}/simulations/rainfall`, {
-      method: 'POST',
-      body: JSON.stringify({ intensity }),
-    }),
-
-  runPopulationGrowth: (growthRate: number, areaId?: string) =>
-    fetchJson<unknown>(`${API_BASE}/simulations/population`, {
-      method: 'POST',
-      body: JSON.stringify({ growthRate, areaId }),
-    }),
-};
-
-// AI API
-export const aiApi = {
-  query: (question: string, context?: { location?: [number, number]; layers?: string[] }) =>
-    fetchJson<{ answer: string; sources: string[]; visualizations?: unknown[] }>(
-      `${API_BASE}/ai/query`,
-      {
-        method: 'POST',
-        body: JSON.stringify({ question, context }),
-      }
-    ),
-};
+export const tileUrl = () => `${window.location.origin}/api/tiles/{z}/{x}/{y}.pbf`;

@@ -2,153 +2,74 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ATLAS Design System - Global Styles */
-
+/* ATLAS design system — dark command-centre surfaces around a dominant 3D map. */
 :root {
-  --color-bg: #07111F;
-  --color-bg-secondary: #0B1929;
-  --color-panel: #10243A;
-  --color-surface: #142B42;
-  --color-cyan: #19C5F0;
-  --color-blue: #568CFF;
-  --color-success: #45D6A5;
-  --color-warning: #FFB547;
-  --color-critical: #FF5B68;
+  --bg: #07111f;
+  --bg-2: #0b1929;
+  --panel: #10243a;
+  --surface: #142b42;
+  --cyan: #19c5f0;
+  color-scheme: dark;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html, body, #root {
-  height: 100%;
-  width: 100%;
-  overflow: hidden;
-}
+html, body, #root { height: 100%; width: 100%; margin: 0; overflow: hidden; }
 
 body {
   font-family: 'Inter', system-ui, sans-serif;
-  background-color: var(--color-bg);
-  color: #F3F7FC;
+  background: var(--bg);
+  color: #f3f7fc;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv11', 'ss01';
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+@layer components {
+  /* Floating elements over the map: translucent so the city reads through them. */
+  .glass {
+    background: linear-gradient(180deg, rgba(14, 30, 50, 0.74), rgba(8, 19, 33, 0.80));
+    border: 1px solid rgba(140, 190, 235, 0.14);
+    box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+  /* Docked chrome (top bar, sidebar, panel): denser so text stays readable over bright imagery. */
+  .chrome {
+    background: linear-gradient(180deg, rgba(9, 20, 35, 0.93), rgba(7, 16, 29, 0.95));
+    backdrop-filter: blur(20px) saturate(130%);
+    -webkit-backdrop-filter: blur(20px) saturate(130%);
+  }
+  .label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #637b94;
+  }
+  .stat { font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .scroll-thin { scrollbar-width: thin; scrollbar-color: #1f3a57 transparent; }
 }
 
-::-webkit-scrollbar-track {
-  background: var(--color-bg-panel);
+.scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: #1f3a57; border-radius: 6px; }
+.scroll-thin::-webkit-scrollbar-track { background: transparent; }
+
+.atlas-range { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); outline: none; }
+.atlas-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #19c5f0; box-shadow: 0 0 0 4px rgba(25, 197, 240, 0.18); cursor: pointer; }
+.atlas-range::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #19c5f0; cursor: pointer; }
+
+/* MapLibre chrome in ATLAS colours; bottom controls sit inside the visible map area (vars set by App). */
+.maplibregl-ctrl-bottom-right { right: var(--atlas-right, 0px) !important; bottom: var(--atlas-bottom, 0px) !important; transition: right 0.35s ease; }
+.maplibregl-ctrl-bottom-left { left: var(--atlas-left, 0px) !important; bottom: var(--atlas-bottom, 0px) !important; }
+.maplibregl-ctrl-attrib { background: rgba(7, 17, 31, 0.72) !important; color: #637b94 !important; font-size: 10px; }
+.maplibregl-ctrl-attrib a { color: #8fa6bf !important; }
+.maplibregl-ctrl-attrib-button { filter: invert(0.8); }
+.maplibregl-canvas { outline: none; }
+
+.grid-glow {
+  background-image:
+    radial-gradient(circle at 50% 120%, rgba(25, 197, 240, 0.16), transparent 55%),
+    radial-gradient(circle at 50% -20%, rgba(86, 140, 255, 0.10), transparent 50%);
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--color-surface);
-  border-radius: 4px;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-cyan);
-}
-
-/* MapLibre dark theme overrides */
-.maplibregl-ctrl-group {
-  background: var(--color-bg-panel) !important;
-  border: 1px solid var(--color-surface) !important;
-}
-
-.maplibregl-ctrl-group button {
-  background: transparent !important;
-}
-
-.maplibregl-ctrl-group button:hover {
-  background: var(--color-surface) !important;
-}
-
-.maplibregl-ctrl-icon {
-  filter: invert(1) !important;
-}
-
-/* Selection highlight */
-.selected-feature {
-  outline: 2px solid var(--color-cyan);
-  outline-offset: 2px;
-}
-
-/* Loading animation */
-@keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.animate-spin-slow {
-  animation: spin-slow 3s linear infinite;
-}
-
-/* Glow effect utilities */
-.glow-cyan {
-  box-shadow: 0 0 15px rgba(25, 197, 240, 0.4);
-}
-
-.glow-blue {
-  box-shadow: 0 0 15px rgba(86, 140, 255, 0.4);
-}
-
-.glow-success {
-  box-shadow: 0 0 15px rgba(69, 214, 165, 0.4);
-}
-
-.glow-warning {
-  box-shadow: 0 0 15px rgba(255, 181, 71, 0.4);
-}
-
-.glow-critical {
-  box-shadow: 0 0 15px rgba(255, 91, 104, 0.4);
-}
-
-/* Glassmorphism panel */
-.glass-panel {
-  background: rgba(16, 36, 58, 0.8);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(25, 197, 240, 0.1);
-}
-
-/* Animated border */
-.animated-border {
-  position: relative;
-  overflow: hidden;
-}
-
-.animated-border::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--color-cyan), transparent);
-  animation: border-slide 2s linear infinite;
-}
-
-@keyframes border-slide {
-  0% { left: -100%; }
-  100% { left: 100%; }
-}
-
-/* Data visualization colors */
-.viz-traffic-low { color: #45D6A5; }
-.viz-traffic-moderate { color: #FFB547; }
-.viz-traffic-high { color: #FF5B68; }
-
-.viz-flood-low { color: #45D6A5; }
-.viz-flood-moderate { color: #FFB547; }
-.viz-flood-high { color: #FF5B68; }
-
-.viz-air-good { color: #45D6A5; }
-.viz-air-moderate { color: #FFB547; }
-.viz-air-poor { color: #FF5B68; }
-.viz-air-severe { color: #8B0000; }

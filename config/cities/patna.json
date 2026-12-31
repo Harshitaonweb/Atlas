@@ -1,0 +1,85 @@
+{
+  "id": "patna",
+  "name": "Patna",
+  "state": "Bihar",
+  "country": "India",
+  "country_iso3": "IND",
+  "timezone": "Asia/Kolkata",
+  "study_area_name": "Central Patna (Ganga riverfront to NH-30 bypass)",
+  "bbox": [
+    85.07,
+    25.575,
+    85.2,
+    25.655
+  ],
+  "center": [
+    85.1376,
+    25.611
+  ],
+  "projected_crs": "EPSG:32645",
+  "views": {
+    "default": {
+      "center": [
+        85.1405,
+        25.6108
+      ],
+      "zoom": 15.1,
+      "pitch": 68,
+      "bearing": 24
+    },
+    "intro_target": {
+      "center": [
+        85.1388,
+        25.6112
+      ],
+      "zoom": 15.7,
+      "pitch": 72,
+      "bearing": 22
+    },
+    "overview": {
+      "center": [
+        85.1376,
+        25.611
+      ],
+      "zoom": 13.2,
+      "pitch": 50,
+      "bearing": -12
+    }
+  },
+  "rivers": [
+    {
+      "name": "Ganga",
+      "match_names": [
+        "Ganga",
+        "Ganges",
+        "गंगा"
+      ]
+    }
+  ],
+  "analysis": {
+    "zone_hex_radius_m": 125,
+    "tpi_radius_m": 1000,
+    "facility_types": [
+      "hospital",
+      "clinic",
+      "school",
+      "college",
+      "fire_station",
+      "police"
+    ]
+  },
+  "sources": {
+    "overture_release": "2026-12-16.0",
+    "copernicus_dem_tiles": [
+      "Copernicus_DSM_COG_10_N25_00_E085_00_DEM"
+    ],
+    "worldpop_1km_years": [
+      2000,
+      2005,
+      2010,
+      2015,
+      2020
+    ],
+    "open_buildings_25d_year": 2023
+  }
+}
