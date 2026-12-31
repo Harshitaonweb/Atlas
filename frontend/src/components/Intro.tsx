@@ -138,7 +138,7 @@ export default function Intro({ city }: { city: CityConfig }) {
               Digital twin of {city.study_area_name}, {city.name}, {city.state}.
             </motion.p>
           </div>
-          <p className="absolute bottom-3 right-4 hidden text-[10px] text-atlas-text-muted/80 min-[900px]:block">
+          <p className="absolute bottom-3 right-12 hidden text-[10px] text-atlas-text-muted/80 min-[900px]:block">
             Earth at night: NASA Black Marble (VIIRS) via NASA GIBS
           </p>
         </motion.div>

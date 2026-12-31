@@ -36,8 +36,11 @@ const SKY_DARK: SkySpecification = {
   'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.7, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 8, 0],
 };
 
-/** Intro globe: sun behind the Earth so the night side faces the viewer with a lit atmospheric rim. */
-export const INTRO_LIGHT: LightSpecification = { anchor: 'map', color: '#bfe3ff', intensity: 0.4, position: [1.5, 200, 165] };
+/**
+ * Intro globe: the atmosphere takes its sun direction from the light. Viewport-anchored, polar 30° puts the sun behind
+ * the Earth (upper right), so the night side faces the viewer with a thin sunlit rim while the globe spins.
+ */
+export const INTRO_LIGHT: LightSpecification = { anchor: 'viewport', color: '#bfe3ff', intensity: 0.4, position: [1.5, 135, 30] };
 export const INTRO_SKY: SkySpecification = { ...SKY_DARK, 'horizon-color': '#2b6fa3', 'atmosphere-blend': 1 };
 export const modeLight = (mode: MapMode) => (mode === 'realistic' ? LIGHT_REAL : LIGHT_DARK);
 export const modeSky = (mode: MapMode) => (mode === 'realistic' ? SKY_REAL : SKY_DARK);
