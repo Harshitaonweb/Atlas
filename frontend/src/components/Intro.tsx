@@ -7,6 +7,7 @@ import { fmtInt } from '../lib/format';
 import { useAtlas } from '../lib/store';
 import type { CityConfig } from '../lib/types';
 import { useMap } from '../map/MapProvider';
+import { INTRO_LIGHT, INTRO_SKY, modeLight, modeSky } from '../map/modes';
 import { PANEL_W } from './RightPanel';
 import { SIDEBAR_W } from './Sidebar';
 import { Logo } from './Logo';
@@ -33,6 +34,8 @@ export default function Intro({ city }: { city: CityConfig }) {
 
   useEffect(() => {
     if (!map) return;
+    map.setLight(INTRO_LIGHT);
+    map.setSky(INTRO_SKY);
     const pad = () => map.setPadding(introPadding());
     pad();
     window.addEventListener('resize', pad);
@@ -57,6 +60,8 @@ export default function Intro({ city }: { city: CityConfig }) {
     if (!map) return;
     cancelAnimationFrame(raf.current);
     setPhase('flying');
+    map.setLight(modeLight(useAtlas.getState().mapMode));
+    map.setSky(modeSky(useAtlas.getState().mapMode));
     const target = city.views.intro_target ?? city.views.default;
     if (reduceMotion) {
       map.jumpTo({ ...target, padding: workspacePadding() });
@@ -68,6 +73,8 @@ export default function Intro({ city }: { city: CityConfig }) {
   };
   const skip = () => {
     cancelAnimationFrame(raf.current);
+    map?.setLight(modeLight(useAtlas.getState().mapMode));
+    map?.setSky(modeSky(useAtlas.getState().mapMode));
     map?.jumpTo({ ...city.views.default, padding: workspacePadding() });
     finishIntro();
   };

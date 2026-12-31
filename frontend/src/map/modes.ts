@@ -36,6 +36,12 @@ const SKY_DARK: SkySpecification = {
   'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.7, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 8, 0],
 };
 
+/** Intro globe: sun behind the Earth so the night side faces the viewer with a lit atmospheric rim. */
+export const INTRO_LIGHT: LightSpecification = { anchor: 'map', color: '#bfe3ff', intensity: 0.4, position: [1.5, 200, 165] };
+export const INTRO_SKY: SkySpecification = { ...SKY_DARK, 'horizon-color': '#2b6fa3', 'atmosphere-blend': 1 };
+export const modeLight = (mode: MapMode) => (mode === 'realistic' ? LIGHT_REAL : LIGHT_DARK);
+export const modeSky = (mode: MapMode) => (mode === 'realistic' ? SKY_REAL : SKY_DARK);
+
 const accessColor = (type: string): ExpressionSpecification => {
   const school = type === 'school';
   const prop = school ? 'access_school_m' : `access_${type}_min`;
@@ -78,6 +84,8 @@ export interface ModeOptions {
   floodView: 'combined' | 'pluvial' | 'fluvial';
   accessType: string;
   overlay: ZoneOverlay | null;
+  /** While the landing globe is shown the intro owns light and sky. */
+  intro?: boolean;
 }
 
 /** Apply visibility, paint, light and sky for a map mode. Idempotent and cheap enough to call on every option change. */
@@ -146,7 +154,9 @@ export function applyMode(map: MlMap, o: ModeOptions) {
 
   // atmosphere
   paint(map, 'background', { 'background-color': street ? '#0b1726' : '#050c18' });
-  map.setLight(real ? LIGHT_REAL : LIGHT_DARK);
-  map.setSky(real ? SKY_REAL : SKY_DARK);
+  if (!o.intro) {
+    map.setLight(modeLight(mode));
+    map.setSky(modeSky(mode));
+  }
   void analysis;
 }

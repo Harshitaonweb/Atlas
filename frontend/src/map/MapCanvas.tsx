@@ -50,6 +50,11 @@ export default function MapCanvas({ city }: { city: CityConfig }) {
     });
     // The style (and every source object) exists after 'style.load'; tiles keep streaming in after that.
     m.once('style.load', () => setMap(m));
+    m.once('load', () => {
+      // Keep attribution available behind its (i) button instead of a full-width text strip.
+      container.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+    });
+    if (import.meta.env.DEV) (window as unknown as { __atlasMap: MlMap }).__atlasMap = m;
     m.on('error', (e) => {
       const src = (e as unknown as { sourceId?: string }).sourceId;
       if (src === 'ofm') useAtlas.getState().setBasemapError(true);
@@ -103,8 +108,9 @@ export default function MapCanvas({ city }: { city: CityConfig }) {
   // ------------------------------------------------------------------ mode / layers / 3D
   useEffect(() => {
     if (!map) return;
-    applyMode(map, { mode: s.mapMode, is3D: s.is3D, layers: s.layers, floodView: s.floodView, accessType: s.accessType, overlay: s.zoneOverlay });
-  }, [map, s.mapMode, s.is3D, s.layers, s.floodView, s.accessType, s.zoneOverlay]);
+    applyMode(map, { mode: s.mapMode, is3D: s.is3D, layers: s.layers, floodView: s.floodView, accessType: s.accessType,
+      overlay: s.zoneOverlay, intro: !s.introDone });
+  }, [map, s.mapMode, s.is3D, s.layers, s.floodView, s.accessType, s.zoneOverlay, s.introDone]);
 
   // ------------------------------------------------------------------ synthetic traffic feature-state
   const traffic = useQuery({
@@ -207,13 +213,14 @@ export default function MapCanvas({ city }: { city: CityConfig }) {
   useEffect(() => {
     if (!map || !s.flyTarget) return;
     const t = s.flyTarget;
-    map.flyTo({ center: t.center, zoom: t.zoom ?? Math.max(map.getZoom(), 14), pitch: t.pitch ?? (s.is3D ? 55 : 0),
+    map.flyTo({ center: t.center, zoom: t.zoom ?? Math.max(map.getZoom(), 14), pitch: t.pitch ?? (s.is3D ? 64 : 0),
       bearing: t.bearing ?? map.getBearing(), duration: s.reduceMotion ? 0 : t.duration ?? 1800, essential: true });
   }, [map, s.flyTarget]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!map) return;
-    map.easeTo({ pitch: s.is3D ? 55 : 0, duration: s.reduceMotion ? 0 : 900 });
+    if (!useAtlas.getState().introDone) return;
+    map.easeTo({ pitch: s.is3D ? 66 : 0, duration: s.reduceMotion ? 0 : 900 });
   }, [map, s.is3D]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <div ref={container} className="absolute inset-0" aria-label="3D map of the study area" role="application" />;

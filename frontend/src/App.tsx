@@ -45,7 +45,12 @@ function Workspace({ city }: { city: CityConfig }) {
 
   useEffect(() => {
     if (!map || !introDone) return;
-    map.easeTo({ padding: { left, right, top: 56, bottom: desktop ? 0 : Math.round(window.innerHeight * 0.45) }, duration: 400 });
+    const bottom = desktop ? 0 : Math.round(window.innerHeight * 0.45);
+    map.easeTo({ padding: { left, right, top: 56, bottom }, duration: 400 });
+    const root = document.documentElement.style;
+    root.setProperty('--atlas-left', `${left}px`);
+    root.setProperty('--atlas-right', `${right}px`);
+    root.setProperty('--atlas-bottom', desktop ? '0px' : '56px');
   }, [map, introDone, left, right, desktop]);
 
   return (

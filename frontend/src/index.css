@@ -56,7 +56,9 @@ body {
 .atlas-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #19c5f0; box-shadow: 0 0 0 4px rgba(25, 197, 240, 0.18); cursor: pointer; }
 .atlas-range::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #19c5f0; cursor: pointer; }
 
-/* MapLibre chrome in ATLAS colours */
+/* MapLibre chrome in ATLAS colours; bottom controls sit inside the visible map area (vars set by App). */
+.maplibregl-ctrl-bottom-right { right: var(--atlas-right, 0px) !important; bottom: var(--atlas-bottom, 0px) !important; transition: right 0.35s ease; }
+.maplibregl-ctrl-bottom-left { left: var(--atlas-left, 0px) !important; bottom: var(--atlas-bottom, 0px) !important; }
 .maplibregl-ctrl-attrib { background: rgba(7, 17, 31, 0.72) !important; color: #637b94 !important; font-size: 10px; }
 .maplibregl-ctrl-attrib a { color: #8fa6bf !important; }
 .maplibregl-ctrl-attrib-button { filter: invert(0.8); }
