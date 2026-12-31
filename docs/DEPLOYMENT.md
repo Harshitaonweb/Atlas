@@ -31,6 +31,8 @@ The API still reads DuckDB; switching `SpatialStore` to PostGIS is listed in `do
 - Run one API worker per process (the city runtime is in memory, ~1 GB) behind a reverse proxy; scale with replicas.
 - Put API keys in the server environment or a secret manager, never in the client bundle.
 - Open-Meteo free tier is non-commercial; budget a paid plan for commercial use. Keep OSM/Overture/WorldPop attributions.
+- The EOxCloudless 2023 imagery is CC BY-NC-SA 4.0: license it from EOX or switch the `s2` source to `s2cloudless-2017_3857`
+  (CC BY 4.0) before commercial use. Keep the EOX and NASA GIBS attributions.
 - Schedule the pipeline (e.g. monthly with each Overture release) and keep the previous DuckDB file for rollback
   (`load` writes a new file and swaps it atomically).
 - Back up `data/atlas_ops.sqlite` (saved scenarios and recorded observations); it is the only runtime-written store.

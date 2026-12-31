@@ -42,6 +42,10 @@
 ## ▶ Phase 7 — Polish, data upgrades, deployment
 - [x] Backend tests (49), frontend typecheck/lint/build, style validation, browser E2E with screenshots
 - [x] Docs: architecture, data sources, database, models, demo, deployment
+- [x] Realistic 3D city: Open Buildings 2.5D heights (87%), Sentinel-2 ground, daylight light/sky, contact shadows
+- [x] UI pass: intro without overlapping headings at any size, night-side globe, grouped icon sidebar, HUD, mode dock
+- [x] Work moved to `main` (feature branch merged); generated files untracked on `main`
+- [ ] Licence the EOxCloudless imagery or switch to the CC BY 2017 layer before any commercial use
 - [ ] Add an LLM key and test LLM mode end to end
 - [ ] OpenAQ station data (needs free account key) and real AQ hotspots
 - [ ] Move the API's SpatialStore to PostGIS (schema + loader ready, untested here)

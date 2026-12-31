@@ -62,10 +62,11 @@ centred in the visible area.
 
 | Area | Content |
 |------|---------|
-| Intro | Real globe (MapLibre globe projection) rotating; ENTER flies to Patna in ~6.5 s; skip; once per browser session. |
+| Intro | Night-side Earth (NASA Black Marble on the MapLibre globe) rotating beside a left text column; globe padding and size come from the free screen area; ENTER flies to Patna in ~7 s; skip; once per browser session. |
 | Top bar | Logo, city, search (places, roads, facilities, coordinates; ⌘K), environment-feed freshness (shows *modelled*), alerts, settings, session. |
-| Left sidebar | 12 modules, collapsible to an icon rail; bottom tab bar + drawer on mobile. |
-| Map overlays | Mode chip with data-kind badge, controls (zoom, compass, rotate, reset, 2D/3D, layers + modes, fullscreen), legend, coordinates, tool hints. |
+| Left sidebar | 12 modules in 5 groups; icon rail with tooltips by default, expandable; bottom tab bar + drawer on mobile. |
+| Map overlays | City HUD (mode + data-kind badge, local time, modelled weather/NAQI), controls (zoom, compass, rotate, reset, 2D/3D, layers, fullscreen), mode dock (xl; a View list in the layers menu below 1280 px), collapsible legend, coordinates, tool hints. |
+| Map modes | `realistic` (default: Sentinel-2 ground, concrete-toned buildings, daylight sky), digital twin, traffic, flood, environment, access, population, time machine, street map. Analytical modes dim the imagery. |
 | Right panel | Active module, or the Inspector for the selected building/road/zone/facility; bottom sheet on mobile. |
 
 Modules: Command Centre · Digital Earth · Traffic · Flood · Environment · Infrastructure · Simulation Lab · City Time Machine ·
@@ -111,7 +112,7 @@ All are deterministic (fixed seed), labelled *hypothetical*, and can be saved an
 
 | Capability | Status | Reason |
 |-----------|--------|--------|
-| 3D city from real footprints | Done | Overture footprints; heights mostly unknown → assumed 2 floors, labelled |
+| 3D city from real footprints | Done | Overture footprints; 87% of heights estimated from Google Open Buildings 2.5D, the rest tagged or assumed 2 floors, labelled per building |
 | Real-time traffic | Not feasible without an account | No open live feed for Patna; synthetic model instead |
 | Live air quality by neighbourhood | Not feasible with keyless data | CAMS is ~45 km; needs OpenAQ/CPCB station data |
 | Flood forecast | Out of scope | Requires hydrodynamic modelling and river gauges; ATLAS does vulnerability + screening scenarios |

@@ -6,7 +6,8 @@ DuckDB-spatial city database (PostGIS schema prepared). Product brief: `docs/PRO
 ## Stack
 - Frontend: React 18, TypeScript, Vite 5, Tailwind 3, MapLibre GL 5 (globe + 3D), Recharts, Framer Motion, Zustand, React Query.
 - Backend: Python 3.9 (system), FastAPI, GeoPandas/Shapely, NetworkX + OSMnx, DuckDB spatial (vector tiles via ST_AsMVT), SQLite ops store.
-- Data: Overture buildings/places, OpenStreetMap, Copernicus GLO-30 DEM, WorldPop, GeoNames, Open-Meteo (weather, CAMS air, ERA5).
+- Data: Overture buildings/places, OpenStreetMap, Google Open Buildings 2.5D heights, Copernicus GLO-30 DEM, WorldPop, GeoNames,
+  Open-Meteo (weather, CAMS air, ERA5). Display imagery: EOxCloudless 2023 Sentinel-2 (non-commercial), NASA GIBS Black Marble.
 
 ## Run
 ```bash
@@ -35,6 +36,8 @@ cd frontend && npm install && npm run dev                 # UI on :3000 (proxies
 - No city specifics in code: read `rt.city` (config) instead of hardcoding Patna.
 - Map: layers live in `map/style.ts`; per-mode paint/visibility in `map/modes.ts`; state flows store → `MapCanvas` effects.
 - Keep secrets in `backend/.env` only; the browser never sees API keys.
+- Git: commit to `main` and push `origin main`; never create branches (owner's rule). An external auto-committer also
+  commits, so keep `.gitignore` in place and don't check out old commits in the working tree.
 
 ## Docs
 `docs/PLAN.md` roadmap · `docs/DECISIONS.md` decisions · `docs/HANDOFF.md` session state · `docs/ARCHITECTURE.md` ·

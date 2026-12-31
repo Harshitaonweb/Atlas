@@ -88,7 +88,8 @@ def building(building_id: int) -> Optional[Dict[str, Any]]:
             "height_note": {"tagged_height": "Height recorded in source data.",
                             "tagged_floors": "Height = recorded floors x 3.2 m.",
                             "open_buildings_25d": "Estimated: median Google Open Buildings 2.5D height (2023, ~4 m grid, "
-                                                  "derived from Sentinel-2) over this footprint. Typical error is a few metres.",
+                                                  "derived from Sentinel-2) over this footprint. A model estimate, not a "
+                                                  "survey; not validated in this city.",
                             "assumed_default": "No height recorded; rendered at an assumed 2 floors (6.4 m)."}[row["height_source"]],
             "zone": zone, "nearest_hospitals": near["results"],
             "meta": meta("reference", ["overture_buildings", "open_buildings_25d", "worldpop"],

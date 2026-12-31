@@ -9,9 +9,18 @@ import type { Selection } from '../lib/types';
 import { axis, tooltip } from './charts';
 import { Button, ErrorNote, KindBadge, MetaFooter, Row, Section, Spinner } from './ui';
 
+const HEIGHT_SOURCE: Record<string, string> = {
+  tagged_height: 'Recorded height',
+  tagged_floors: 'Recorded floors × 3.2 m',
+  open_buildings_25d: 'Open Buildings 2.5D (2023)',
+  assumed_default: 'Assumed 2 floors',
+};
+
 function FloodBlock({ zone }: { zone: any }) {
   if (!zone) return null;
-  const contrib = [...zone.contributions].sort((a: any, b: any) => b.points - a.points).slice(0, 6);
+  // Pick fields: Recharts spreads each entry onto its SVG bar, and the API's `transform` text is not an SVG transform.
+  const contrib = [...zone.contributions].sort((a: any, b: any) => b.points - a.points).slice(0, 6)
+    .map((c: any) => ({ factor: c.factor, hazard: c.hazard, label: c.label, points: c.points }));
   return (
     <Section title="Flood susceptibility here" right={<KindBadge kind="estimated" compact />}>
       <div className="mb-2 flex items-baseline gap-2">
@@ -99,7 +108,7 @@ export default function Inspector() {
           <Section title="Building" right={<KindBadge kind="reference" compact />}>
             <Row label="Footprint" value={`${fmtInt(d.building.footprint_m2)} m²`} />
             <Row label="Height" value={`${fmtNum(d.building.height_m, 1)} m · ${d.building.floors} floor${d.building.floors > 1 ? 's' : ''}`} />
-            <Row label="Height source" value={d.building.height_source.replace('_', ' ')} />
+            <Row label="Height source" value={HEIGHT_SOURCE[d.building.height_source] ?? d.building.height_source} />
             <Row label="Footprint source" value={d.building.source_dataset || '—'} />
             {d.building.class && <Row label="Class" value={d.building.class} />}
             <Row label="Residents (estimate)" value={fmtNum(d.building.population_est, 1)} />

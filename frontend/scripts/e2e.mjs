@@ -18,7 +18,10 @@ const browser = await puppeteer.launch({
 });
 const page = await browser.newPage();
 page.on('pageerror', (e) => failures.push(`pageerror: ${e.message}`));
+page.on('error', (e) => { console.log(`page crashed: ${e.message}`); failures.push(`page crashed: ${e.message}`); });
 page.on('console', (m) => { if (m.type() === 'error') failures.push(`console: ${m.text()}`); });
+// Software WebGL can run out of memory on long sessions; say so before puppeteer's "Session closed" error.
+page.on('error', (e) => console.log(`page crashed: ${e.message}`));
 
 async function shot(name) {
   await page.screenshot({ path: `${OUT}/${name}.png` });

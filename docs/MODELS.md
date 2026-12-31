@@ -11,6 +11,18 @@ Copernicus GLO-30 (a surface model) reprojected to a 30 m UTM grid. Ground ≈ g
 smoothing (σ = 2 px). Per zone: mean ground elevation, mean slope, relative elevation = zone − mean of zones within 1 km.
 Ganga reference level = 10th percentile of the DSM inside the mapped river polygon (40.0 m in this build).
 
+## Building heights
+Order of preference per footprint (`height_source`):
+1. `tagged_height`: OSM/Overture height tag (6 buildings).
+2. `tagged_floors`: floors × 3.2 m (59 buildings).
+3. `open_buildings_25d`: median Google Open Buildings 2.5D (2023, 4 m) `building_height` of the pixels inside the
+   footprint whose `building_presence` > 0.3. Footprints smaller than one pixel use the pixel under the centroid. Values
+   are clipped to 3–150 m (151,724 buildings; median 6.1 m, 90th percentile 10.7 m, maximum 62.7 m).
+4. `assumed_default`: 2 floors = 6.4 m where the raster shows no building signal (22,351 buildings).
+
+The 2.5D heights are a model estimate from Sentinel-2. They have not been checked against surveyed heights in Patna.
+A 30 m Copernicus nDSM was tried first and dropped because it gave one floor for 97% of buildings.
+
 ## Flood vulnerability (relative)
 Factors in 0–1 (1 = more susceptible):
 

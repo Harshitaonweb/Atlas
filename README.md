@@ -49,7 +49,8 @@ npm run e2e                                     # with both servers running; dri
 | Layer | Source | Kind |
 |-------|--------|------|
 | Buildings, roads, water, facilities | Overture Maps, OpenStreetMap, Overture Places | Reference data (snapshot 2026-12-29) |
-| Building heights | Recorded for 65 buildings; others drawn at an assumed 2 floors | Reference / assumption |
+| Building heights | Google Open Buildings 2.5D (2023) for 151,724 buildings (87%); recorded tags for 65; the rest drawn at an assumed 2 floors | Estimate / reference / assumption |
+| Ground imagery, night Earth | EOxCloudless 2023 Sentinel-2 mosaic; NASA Black Marble (VIIRS) on the intro globe | Reference imagery (display only) |
 | Population | WorldPop 2000–2020, disaggregated to buildings | Estimate |
 | Flood vulnerability | Terrain, river distance, building cover, mapped drains | Estimate (relative ranking, not a forecast) |
 | Weather, air quality | Open-Meteo forecast and CAMS | Modelled / forecast |
@@ -69,6 +70,10 @@ npm run e2e                                     # with both servers running; dri
 
 ## Attribution
 
-© OpenStreetMap contributors (ODbL) · Overture Maps Foundation · Google Open Buildings · Microsoft ML Buildings ·
-Copernicus DEM (© DLR, © Airbus) · WorldPop (CC BY 4.0) · GeoNames (CC BY 4.0) · Weather and air quality by Open-Meteo.com
-(CAMS, ERA5) · Basemap by OpenFreeMap / OpenMapTiles.
+© OpenStreetMap contributors (ODbL) · Overture Maps Foundation · Google Open Buildings (footprints and 2.5D heights) ·
+Microsoft ML Buildings · Copernicus DEM (© DLR, © Airbus) · WorldPop (CC BY 4.0) · GeoNames (CC BY 4.0) · Weather and air
+quality by Open-Meteo.com (CAMS, ERA5) · EOxCloudless 2023 by EOX IT Services GmbH (contains modified Copernicus Sentinel
+data 2023, CC BY-NC-SA 4.0) · NASA Black Marble via NASA GIBS · Basemap by OpenFreeMap / OpenMapTiles.
+
+The 2023 imagery and Open-Meteo's free API are licensed for non-commercial use only; see
+[docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) before any commercial deployment.
