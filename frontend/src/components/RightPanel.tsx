@@ -8,7 +8,7 @@ import { MODULES } from './Sidebar';
 import ErrorBoundary from './ErrorBoundary';
 import Inspector from './Inspector';
 
-export const PANEL_W = 396;
+export const PANEL_W = 400;
 
 export default function RightPanel() {
   const { module, panelOpen, setPanelOpen, selection } = useAtlas();
@@ -26,26 +26,30 @@ export default function RightPanel() {
   return (
     <>
       <motion.aside initial={{ opacity: 0, x: 40 }} animate={{ opacity: panelOpen ? 1 : 0, x: panelOpen ? 0 : 40 }} transition={{ duration: 0.35 }}
-        className={clsx('glass absolute z-20 flex flex-col overflow-hidden',
-          'inset-x-0 bottom-14 h-[52vh] rounded-t-2xl md:inset-x-auto md:bottom-0 md:right-0 md:top-14 md:h-auto md:rounded-none md:border-y-0 md:border-r-0',
-          !panelOpen && 'pointer-events-none')}
-        style={{ width: undefined }}>
-        <div className="md:w-[396px] flex h-full flex-col">
-          <header className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-3">
-            <Icon size={16} className="text-atlas-cyan" />
-            <h2 className="flex-1 truncate font-display text-[14.5px] font-semibold tracking-wide text-atlas-text-primary">{info.label}</h2>
-            {selection && (
-              <div className="flex rounded-lg border border-white/[0.08] bg-black/20 p-0.5 text-[11.5px]">
-                {(['module', 'selection'] as const).map((t) => (
-                  <button key={t} onClick={() => setTab(t)}
-                    className={clsx('rounded-md px-2 py-0.5 capitalize', tab === t ? 'bg-atlas-cyan/15 text-atlas-cyan' : 'text-atlas-text-secondary')}>
-                    {t === 'module' ? 'Module' : 'Selection'}
-                  </button>
-                ))}
-              </div>
-            )}
-            <button onClick={() => setPanelOpen(false)} aria-label="Collapse panel" className="text-atlas-text-muted hover:text-atlas-text-primary"><PanelRightClose size={16} /></button>
+        className={clsx('chrome absolute z-20 flex flex-col overflow-hidden',
+          'inset-x-0 bottom-14 h-[52vh] rounded-t-2xl border-t border-white/[0.06] md:inset-x-auto md:bottom-0 md:right-0 md:top-14 md:h-auto md:rounded-none md:border-l md:border-t-0',
+          !panelOpen && 'pointer-events-none')}>
+        <div className="flex h-full flex-col md:w-[400px]">
+          <header className="flex items-start gap-3 border-b border-white/[0.06] px-4 pb-3 pt-3.5">
+            <div className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-atlas-cyan/25 bg-gradient-to-br from-atlas-cyan/20 to-atlas-blue/10 text-atlas-cyan">
+              <Icon size={17} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="truncate font-display text-[15.5px] font-semibold tracking-wide text-white">{info.label}</h2>
+              <p className="truncate text-[11.5px] text-atlas-text-muted">{info.description}</p>
+            </div>
+            <button onClick={() => setPanelOpen(false)} aria-label="Collapse panel" className="mt-1 text-atlas-text-muted hover:text-white"><PanelRightClose size={16} /></button>
           </header>
+          {selection && (
+            <div className="flex gap-1 border-b border-white/[0.06] px-4 py-2 text-[12px]">
+              {(['module', 'selection'] as const).map((t) => (
+                <button key={t} onClick={() => setTab(t)}
+                  className={clsx('rounded-lg px-3 py-1 transition-colors', tab === t ? 'bg-atlas-cyan/15 text-atlas-cyan' : 'text-atlas-text-secondary hover:text-white')}>
+                  {t === 'module' ? info.short : 'Selected feature'}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="flex-1 overflow-y-auto scroll-thin">
             {tab === 'selection' && selection
               ? <ErrorBoundary key={`sel-${selection.kind}-${selection.id}-${selection.lon}`} label="Inspector"><Inspector /></ErrorBoundary>
@@ -55,7 +59,7 @@ export default function RightPanel() {
       </motion.aside>
       {!panelOpen && (
         <button onClick={() => setPanelOpen(true)} aria-label="Open panel"
-          className="glass absolute bottom-20 right-3 z-20 flex items-center gap-2 rounded-full px-3 py-2 text-[12px] text-atlas-text-secondary hover:text-atlas-text-primary md:bottom-auto md:top-[72px] md:right-3">
+          className="glass absolute bottom-20 right-3 z-20 flex items-center gap-2 rounded-full px-3.5 py-2 text-[12px] text-atlas-text-secondary hover:text-white md:bottom-auto md:right-3 md:top-[72px]">
           <PanelRightOpen size={15} />{info.label}
         </button>
       )}

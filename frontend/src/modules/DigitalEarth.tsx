@@ -12,7 +12,9 @@ const BOOKMARKS = ['Gandhi Maidan', 'Patna Junction', 'Patna Medical College', '
 const LAYERS: [LayerGroup, string][] = [['buildings', '3D buildings'], ['roads', 'Road network'], ['water', 'Water & green space'],
   ['facilities', 'Facilities'], ['labels', 'Labels'], ['boundary', 'Boundaries'], ['basemap', 'Context basemap']];
 const MODES: [MapMode, string, string][] = [
-  ['digital_twin', 'Dark digital twin', 'Height-shaded 3D city'], ['standard', 'Standard city', 'Neutral buildings, facilities shown'],
+  ['realistic', 'Realistic 3D city', 'Satellite ground, estimated building heights, daylight'],
+  ['digital_twin', 'Dark digital twin', 'Height-shaded buildings on dimmed imagery'],
+  ['standard', 'Street map', 'Vector streets and facilities'],
   ['population', 'Population density', '3D hex columns (2020 estimate)'],
 ];
 

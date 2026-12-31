@@ -23,12 +23,19 @@ body {
 }
 
 @layer components {
+  /* Floating elements over the map: translucent so the city reads through them. */
   .glass {
-    background: linear-gradient(180deg, rgba(16, 36, 58, 0.82), rgba(11, 25, 41, 0.86));
-    border: 1px solid rgba(120, 180, 230, 0.12);
-    box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    backdrop-filter: blur(14px) saturate(130%);
-    -webkit-backdrop-filter: blur(14px) saturate(130%);
+    background: linear-gradient(180deg, rgba(14, 30, 50, 0.74), rgba(8, 19, 33, 0.80));
+    border: 1px solid rgba(140, 190, 235, 0.14);
+    box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+  /* Docked chrome (top bar, sidebar, panel): denser so text stays readable over bright imagery. */
+  .chrome {
+    background: linear-gradient(180deg, rgba(9, 20, 35, 0.93), rgba(7, 16, 29, 0.95));
+    backdrop-filter: blur(20px) saturate(130%);
+    -webkit-backdrop-filter: blur(20px) saturate(130%);
   }
   .label {
     font-size: 10.5px;

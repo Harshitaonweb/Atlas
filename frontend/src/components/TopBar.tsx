@@ -165,7 +165,7 @@ export default function TopBar({ city }: { city: CityConfig }) {
   const setModule = useAtlas((s) => s.setModule);
   return (
     <motion.header initial={{ y: -56, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5, ease: 'easeOut' }}
-      className="glass absolute inset-x-0 top-0 z-30 flex h-14 items-center gap-3 rounded-none border-x-0 border-t-0 px-3 md:px-4">
+      className="chrome absolute inset-x-0 top-0 z-30 flex h-14 items-center gap-3 border-b border-white/[0.06] px-3 md:px-4">
       <button onClick={() => setModule('command')} className="flex items-center gap-2.5" aria-label="ATLAS home">
         <Logo size={26} />
         <span className="font-display text-[16px] font-semibold tracking-[0.28em] text-atlas-text-primary">ATLAS</span>

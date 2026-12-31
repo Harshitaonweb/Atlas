@@ -20,21 +20,30 @@
   "views": {
     "default": {
       "center": [
-        85.1376,
-        25.611
+        85.1405,
+        25.6108
       ],
-      "zoom": 13.4,
-      "pitch": 55,
-      "bearing": -18
+      "zoom": 14.9,
+      "pitch": 62,
+      "bearing": 24
     },
     "intro_target": {
       "center": [
-        85.1446,
-        25.6175
+        85.1388,
+        25.6112
       ],
-      "zoom": 15.3,
-      "pitch": 62,
-      "bearing": -28
+      "zoom": 15.6,
+      "pitch": 66,
+      "bearing": 22
+    },
+    "overview": {
+      "center": [
+        85.1376,
+        25.611
+      ],
+      "zoom": 13.2,
+      "pitch": 50,
+      "bearing": -12
     }
   },
   "rivers": [

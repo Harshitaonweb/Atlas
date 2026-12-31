@@ -7,7 +7,7 @@ import { useAtlas } from './lib/store';
 import type { CityConfig } from './lib/types';
 import { MapProvider, useMap } from './map/MapProvider';
 import MapCanvas from './map/MapCanvas';
-import { Coordinates, Legend, MapControls, ModeChip } from './map/MapChrome';
+import { CityHud, Coordinates, Legend, MapControls, ModeDock } from './map/MapChrome';
 import Intro from './components/Intro';
 import TopBar from './components/TopBar';
 import Sidebar, { MobileNav, SIDEBAR_W } from './components/Sidebar';
@@ -60,10 +60,10 @@ function Workspace({ city }: { city: CityConfig }) {
             <RightPanel />
             <MobileNav />
             <div className="pointer-events-none absolute bottom-14 top-14 z-10 md:bottom-0" style={{ left, right }}>
-              <div className="absolute left-3 top-3"><ModeChip /></div>
+              <div className="absolute left-3 right-16 top-3"><CityHud city={city} /></div>
               <MapControls city={city} />
               {simTool !== 'none' && (
-                <div className="absolute left-1/2 top-3 -translate-x-1/2">
+                <div className="absolute left-1/2 top-[68px] -translate-x-1/2">
                   <div className="glass flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] text-atlas-warning">
                     <MousePointerClick size={13} />{TOOL_HINT[simTool]}
                   </div>
@@ -72,6 +72,9 @@ function Workspace({ city }: { city: CityConfig }) {
               <div className="absolute bottom-3 left-3 hidden flex-col items-start gap-2 md:flex">
                 <Legend />
                 <Coordinates />
+              </div>
+              <div className="absolute bottom-3 left-1/2 hidden -translate-x-1/2 xl:block">
+                <ModeDock />
               </div>
               {basemapError && (
                 <div className="absolute bottom-3 right-3 max-w-xs text-[11px]">

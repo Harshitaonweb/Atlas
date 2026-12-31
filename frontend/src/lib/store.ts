@@ -100,7 +100,7 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   },
   mapMode: 'realistic',
   setMapMode: (m) => set({ mapMode: m }),
-  sidebarCollapsed: false,
+  sidebarCollapsed: true,
   toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
   panelOpen: true,
   setPanelOpen: (v) => set({ panelOpen: v }),
