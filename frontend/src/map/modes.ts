@@ -1,18 +1,40 @@
-import type { ExpressionSpecification, Map as MlMap } from 'maplibre-gl';
+import type { ExpressionSpecification, LightSpecification, Map as MlMap, SkySpecification } from 'maplibre-gl';
 import { FLOOD_COLORS, PONDING_COLORS } from '../lib/format';
 import type { MapMode, ZoneOverlay } from '../lib/types';
 import type { LayerGroup } from '../lib/store';
 
 type Paint = Record<string, unknown>;
 
-const BUILDING_TWIN: ExpressionSpecification = ['case', ['boolean', ['feature-state', 'selected'], false], '#19C5F0',
-  ['interpolate', ['linear'], ['get', 'h'], 3, '#12304e', 7, '#17406a', 13, '#215c91', 25, '#2d7db9', 50, '#4aa8de']];
-const BUILDING_FLOOD: ExpressionSpecification = ['case', ['boolean', ['feature-state', 'selected'], false], '#19C5F0',
-  ['match', ['get', 'fz'], 0, '#16334f', 1, '#6e5a2c', 2, '#8f4a2a', 3, '#a83442', 4, '#0e3a5c', '#16263a']];
-const BUILDING_DIM: ExpressionSpecification = ['case', ['boolean', ['feature-state', 'selected'], false], '#19C5F0', '#12233a'];
-const BUILDING_STANDARD: ExpressionSpecification = ['case', ['boolean', ['feature-state', 'selected'], false], '#19C5F0', '#33475f'];
+const SELECTED = ['boolean', ['feature-state', 'selected'], false] as ExpressionSpecification;
+
+// Realistic: warm concrete/plaster tones (render style only), lighter roofs on taller blocks.
+const BUILDING_REAL: ExpressionSpecification = ['case', SELECTED, '#19C5F0',
+  ['interpolate', ['linear'], ['get', 'h'], 3,
+    ['match', ['%', ['id'], 4], 0, '#cbbfae', 1, '#c2b8aa', 2, '#d3c6b3', '#bdb5a9'],
+    14, ['match', ['%', ['id'], 4], 0, '#d9d0c2', 1, '#d1cabf', 2, '#ddd2c1', '#cdc8bf'],
+    40, '#e8e4dc']] as ExpressionSpecification;
+// Dark digital twin: height-shaded blue with bright tall roofs.
+const BUILDING_TWIN: ExpressionSpecification = ['case', SELECTED, '#19C5F0',
+  ['interpolate', ['linear'], ['get', 'h'], 3, '#1f3f62', 7, '#285683', 12, '#3170a8', 20, '#3f8cc8', 40, '#6db8e8', 70, '#b9e6ff']];
+const BUILDING_FLOOD: ExpressionSpecification = ['case', SELECTED, '#19C5F0',
+  ['match', ['get', 'fz'], 0, '#2a4663', 1, '#8a7238', 2, '#a75a33', 3, '#b9404e', 4, '#1b4a70', '#2a3a4f']];
+const BUILDING_DIM: ExpressionSpecification = ['case', SELECTED, '#19C5F0',
+  ['interpolate', ['linear'], ['get', 'h'], 3, '#1a2c42', 20, '#2a4664']];
+const BUILDING_STREET: ExpressionSpecification = ['case', SELECTED, '#19C5F0', '#56677d'];
 
 const TRAFFIC_COLOR: ExpressionSpecification = ['match', ['feature-state', 'level'], 0, '#45D6A5', 1, '#FFD447', 2, '#FF8A4C', 3, '#FF5B68', '#3a4f6a'];
+
+const LIGHT_REAL: LightSpecification = { anchor: 'map', color: '#fff1dc', intensity: 0.55, position: [1.4, 222, 34] };
+const LIGHT_DARK: LightSpecification = { anchor: 'map', color: '#d4e9ff', intensity: 0.5, position: [1.3, 205, 40] };
+
+const SKY_REAL: SkySpecification = {
+  'sky-color': '#16355a', 'horizon-color': '#9cc1df', 'fog-color': '#6f8ea9', 'sky-horizon-blend': 0.75,
+  'horizon-fog-blend': 0.55, 'fog-ground-blend': 0.55, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 8, 0],
+};
+const SKY_DARK: SkySpecification = {
+  'sky-color': '#050d1a', 'horizon-color': '#1b4f7a', 'fog-color': '#0a1a2c', 'sky-horizon-blend': 0.6,
+  'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.7, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 8, 0],
+};
 
 const accessColor = (type: string): ExpressionSpecification => {
   const school = type === 'school';
@@ -58,21 +80,35 @@ export interface ModeOptions {
   overlay: ZoneOverlay | null;
 }
 
-/** Apply visibility and paint for a map mode. Idempotent; cheap enough to call on every option change. */
+/** Apply visibility, paint, light and sky for a map mode. Idempotent and cheap enough to call on every option change. */
 export function applyMode(map: MlMap, o: ModeOptions) {
   const { mode, layers } = o;
+  const real = mode === 'realistic';
+  const street = mode === 'standard';
+  const analysis = !real && !street;
   const zonesMode = mode === 'flood' || mode === 'infrastructure' || mode === 'population' || o.overlay !== null;
-  vis(map, 'atlas-buildings', layers.buildings && mode !== 'timemachine');
-  vis(map, 'ofm-buildings', layers.buildings && layers.basemap);
-  for (const id of ['atlas-roads', 'atlas-roads-casing', 'atlas-roads-hit', 'atlas-roads-hl', 'atlas-rail']) vis(map, id, layers.roads);
-  vis(map, 'ofm-roads', layers.roads && layers.basemap);
-  vis(map, 'ofm-rail', layers.roads && layers.basemap);
-  for (const id of ['atlas-water', 'atlas-waterway', 'atlas-green']) vis(map, id, layers.water);
-  for (const id of ['ofm-water', 'ofm-waterway', 'ofm-park', 'ofm-landcover']) vis(map, id, layers.basemap);
+
+  // ground: satellite imagery (full colour when realistic, dimmed under analytical layers), vector map for street mode
+  vis(map, 's2-imagery', layers.basemap && !street);
+  paint(map, 's2-imagery', real
+    ? { 'raster-brightness-max': 0.95, 'raster-saturation': -0.08, 'raster-contrast': 0.06 }
+    : { 'raster-brightness-max': mode === 'digital_twin' ? 0.32 : 0.24, 'raster-saturation': -0.75, 'raster-contrast': 0.1 });
+  vis(map, 'night-lights', layers.basemap);
+  for (const id of ['ofm-landcover', 'ofm-park', 'ofm-water', 'ofm-waterway', 'ofm-roads', 'ofm-rail', 'ofm-buildings']) {
+    vis(map, id, layers.basemap && street);
+  }
   for (const id of ['ofm-boundary', 'ofm-boundary-state', 'ofm-boundary-glow']) vis(map, id, layers.boundary && layers.basemap);
   vis(map, 'ofm-place', layers.labels && layers.basemap);
   vis(map, 'localities-label', layers.labels);
-  const showFacilities = layers.facilities && (mode === 'infrastructure' || mode === 'standard');
+
+  // ATLAS vector layers
+  vis(map, 'atlas-buildings', layers.buildings && mode !== 'timemachine');
+  vis(map, 'atlas-buildings-ao', layers.buildings && mode !== 'timemachine' && o.is3D);
+  for (const id of ['atlas-roads', 'atlas-roads-hit', 'atlas-roads-hl']) vis(map, id, layers.roads);
+  vis(map, 'atlas-roads-casing', layers.roads && !real);
+  vis(map, 'atlas-rail', layers.roads && !real);
+  for (const id of ['atlas-water', 'atlas-waterway', 'atlas-green']) vis(map, id, layers.water && !real);
+  const showFacilities = layers.facilities && (mode === 'infrastructure' || street);
   vis(map, 'facilities-circle', showFacilities);
   vis(map, 'facilities-label', showFacilities && layers.labels);
   vis(map, 'zones-fill', layers.zones && zonesMode && !(mode === 'population' && o.is3D && !o.overlay));
@@ -80,18 +116,20 @@ export function applyMode(map: MlMap, o: ModeOptions) {
   vis(map, 'tm-cells', mode === 'timemachine');
 
   // buildings
-  const bColor = mode === 'flood' ? BUILDING_FLOOD : mode === 'standard' ? BUILDING_STANDARD
+  const bColor = real ? BUILDING_REAL : street ? BUILDING_STREET : mode === 'flood' ? BUILDING_FLOOD
     : (mode === 'traffic' || mode === 'infrastructure' || mode === 'population' || o.overlay) ? BUILDING_DIM : BUILDING_TWIN;
+  const dimmed = mode === 'traffic' || mode === 'population' || mode === 'infrastructure' || !!o.overlay;
   paint(map, 'atlas-buildings', {
     'fill-extrusion-color': bColor,
     'fill-extrusion-height': o.is3D ? ['get', 'h'] : 0,
-    'fill-extrusion-opacity': mode === 'traffic' || mode === 'population' || o.overlay ? 0.55 : mode === 'infrastructure' ? 0.6 : 0.92,
+    'fill-extrusion-opacity': dimmed ? 0.62 : real ? 1 : 0.96,
   });
+  paint(map, 'atlas-buildings-ao', { 'line-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 16, real ? 0.38 : 0.22] });
 
   // roads
   paint(map, 'atlas-roads', {
-    'line-color': mode === 'traffic' ? TRAFFIC_COLOR : mode === 'standard' ? '#3b5a7a' : '#24476b',
-    'line-opacity': mode === 'traffic' ? 0.95 : 1,
+    'line-color': mode === 'traffic' ? TRAFFIC_COLOR : real ? '#f4efe6' : street ? '#4a6a8c' : '#2b5480',
+    'line-opacity': mode === 'traffic' ? 0.95 : real ? ['interpolate', ['linear'], ['zoom'], 12, 0, 14, 0.22, 17, 0.32] : 1,
   });
 
   // zones
@@ -105,5 +143,10 @@ export function applyMode(map: MlMap, o: ModeOptions) {
     paint(map, 'zones-fill', { 'fill-color': POP_COLOR, 'fill-opacity': 0.6 });
     paint(map, 'zones-3d', { 'fill-extrusion-color': POP_COLOR, 'fill-extrusion-height': ['*', ['get', 'pop_density_km2'], 0.006] });
   }
-  paint(map, 'background', { 'background-color': mode === 'standard' ? '#0b1726' : '#06101d' });
+
+  // atmosphere
+  paint(map, 'background', { 'background-color': street ? '#0b1726' : '#050c18' });
+  map.setLight(real ? LIGHT_REAL : LIGHT_DARK);
+  map.setSky(real ? SKY_REAL : SKY_DARK);
+  void analysis;
 }

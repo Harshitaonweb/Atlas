@@ -6,7 +6,7 @@ export type ModuleId =
   | 'simulation' | 'timemachine' | 'ai' | 'analytics' | 'reports' | 'settings';
 
 export type MapMode =
-  | 'standard' | 'digital_twin' | 'traffic' | 'flood' | 'environmental' | 'infrastructure' | 'population' | 'timemachine';
+  | 'realistic' | 'standard' | 'digital_twin' | 'traffic' | 'flood' | 'environmental' | 'infrastructure' | 'population' | 'timemachine';
 
 export type DataKind =
   | 'observed' | 'modelled' | 'forecast' | 'reference' | 'estimated' | 'synthetic' | 'hypothetical' | 'system';

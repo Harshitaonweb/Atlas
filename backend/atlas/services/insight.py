@@ -21,7 +21,9 @@ from .sources import SOURCES, meta
 def overview() -> Dict[str, Any]:
     rt = get_runtime()
     sp = rt.spatial
-    b = sp.one("SELECT count(*) AS n, sum(CASE WHEN height_source <> 'assumed_default' THEN 1 ELSE 0 END) AS with_height, "
+    b = sp.one("SELECT count(*) AS n, "
+               "sum(CASE WHEN height_source IN ('tagged_height', 'tagged_floors') THEN 1 ELSE 0 END) AS with_height, "
+               "sum(CASE WHEN height_source = 'open_buildings_25d' THEN 1 ELSE 0 END) AS height_estimated, "
                "sum(footprint_m2) AS footprint FROM buildings")
     by_src = sp.rows("SELECT source_dataset AS source, count(*) AS n FROM buildings GROUP BY 1 ORDER BY 2 DESC")
     roads = rt.roads
@@ -36,6 +38,7 @@ def overview() -> Dict[str, Any]:
         "area_km2": round(abs(x1 - x0) * abs(y1 - y0) / 1e6, 1),
         "zones": int(len(rt.zones)),
         "buildings": {"count": int(b["n"]), "with_recorded_height": int(b["with_height"] or 0),
+                      "with_estimated_height": int(b["height_estimated"] or 0),
                       "footprint_km2": round(float(b["footprint"]) / 1e6, 2), "by_source": by_src},
         "roads": {"segments": int(len(roads)), "km": round(float(roads["length_m"].sum() / 1000), 1),
                   "by_class_km": {k: round(float(v / 1000), 1) for k, v in roads.groupby("highway")["length_m"].sum().sort_values(ascending=False).head(8).items()}},
@@ -84,9 +87,11 @@ def building(building_id: int) -> Optional[Dict[str, Any]]:
     return {"building": row,
             "height_note": {"tagged_height": "Height recorded in source data.",
                             "tagged_floors": "Height = recorded floors x 3.2 m.",
+                            "open_buildings_25d": "Estimated: median Google Open Buildings 2.5D height (2023, ~4 m grid, "
+                                                  "derived from Sentinel-2) over this footprint. Typical error is a few metres.",
                             "assumed_default": "No height recorded; rendered at an assumed 2 floors (6.4 m)."}[row["height_source"]],
             "zone": zone, "nearest_hospitals": near["results"],
-            "meta": meta("reference", ["overture_buildings", "worldpop"],
+            "meta": meta("reference", ["overture_buildings", "open_buildings_25d", "worldpop"],
                          limitations=["Population per building is a dasymetric estimate, not a count."])}
 
 

@@ -32,6 +32,14 @@ SOURCES: Dict[str, Dict[str, Any]] = {
         "limitations": "ML footprints can merge or miss structures. Heights are almost never recorded.",
         "attribution": "© Overture Maps Foundation, © OpenStreetMap contributors, Google Open Buildings, Microsoft",
     },
+    "open_buildings_25d": {
+        "name": "Google Open Buildings 2.5D Temporal", "provider": "Google Research",
+        "url": "https://sites.research.google/gr/open-buildings/temporal/", "license": "CC BY 4.0 or ODbL v1.0",
+        "kind": "estimated", "update_frequency": "Annual layers 2016-2023 (2023 used)",
+        "coverage": "Global South incl. India, ~4 m effective resolution",
+        "limitations": "Heights are model estimates from 10 m Sentinel-2 imagery; small or tall buildings can be off by several metres.",
+        "attribution": "Google Open Buildings 2.5D Temporal (CC BY 4.0)",
+    },
     "overture_places": {
         "name": "Overture Maps places", "provider": "Overture Maps Foundation",
         "url": "https://docs.overturemaps.org/", "license": "CDLA-Permissive-2.0", "kind": "reference",

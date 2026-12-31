@@ -6,7 +6,7 @@ export type LayerGroup = 'buildings' | 'roads' | 'water' | 'facilities' | 'label
 export type SimTool = 'none' | 'road_closure' | 'new_facility' | 'draw';
 
 export const MODULE_MODE: Partial<Record<ModuleId, MapMode>> = {
-  command: 'digital_twin', earth: 'digital_twin', traffic: 'traffic', flood: 'flood',
+  command: 'realistic', earth: 'realistic', traffic: 'traffic', flood: 'flood',
   environment: 'environmental', infrastructure: 'infrastructure', timemachine: 'timemachine',
 };
 
@@ -94,11 +94,11 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   module: 'command',
   setModule: (m) => {
     // Modules without their own mode keep the current one, except the time machine (it hides buildings).
-    const mode = MODULE_MODE[m] ?? (get().mapMode === 'timemachine' ? 'digital_twin' : undefined);
+    const mode = MODULE_MODE[m] ?? (get().mapMode === 'timemachine' ? 'realistic' : undefined);
     set({ module: m, panelOpen: true, ...(mode ? { mapMode: mode } : {}) });
     if (m !== 'simulation') set({ simTool: 'none' });
   },
-  mapMode: 'digital_twin',
+  mapMode: 'realistic',
   setMapMode: (m) => set({ mapMode: m }),
   sidebarCollapsed: false,
   toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),

@@ -132,6 +132,36 @@ def _terrain(dem_path: Path, crs_utm: str):
             "transform": transform, "shape": (height, width)}
 
 
+def _footprint_heights(path: Path, bld_utm: gpd.GeoDataFrame) -> np.ndarray:
+    """Median Open Buildings 2.5D height of the building pixels (presence > 0.3) inside each footprint.
+
+    Footprints smaller than one 4 m pixel fall back to the pixel under their centroid. Returns NaN where
+    the raster has no building signal, so the caller can apply the documented default.
+    """
+    with rasterio.open(path) as ds:
+        hb, pb, tr = ds.read(1), ds.read(2), ds.transform
+    labels = rfeatures.rasterize(((g, i + 1) for i, g in enumerate(bld_utm.geometry.values)),
+                                 out_shape=hb.shape, transform=tr, fill=0, dtype="int32")
+    flat = labels.ravel()
+    sel = (flat > 0) & (pb.ravel() > 0.3)
+    df = pd.DataFrame({"b": flat[sel] - 1, "h": hb.ravel()[sel]})
+    med = df.groupby("b")["h"].median()
+    out = np.full(len(bld_utm), np.nan)
+    out[med.index.values] = med.values
+    missing = np.isnan(out)
+    if missing.any():
+        c = bld_utm.geometry.values[missing]
+        cx, cy = shapely.get_x(shapely.centroid(c)), shapely.get_y(shapely.centroid(c))
+        cols, rows = ~tr * (cx, cy)
+        rows, cols = rows.astype(int), cols.astype(int)
+        ok = (rows >= 0) & (rows < hb.shape[0]) & (cols >= 0) & (cols < hb.shape[1])
+        vals = np.full(len(c), np.nan)
+        vals[ok] = np.where(pb[rows[ok], cols[ok]] > 0.3, hb[rows[ok], cols[ok]], np.nan)
+        out[missing] = vals
+    # Values below a single storey are model noise for a mapped footprint; cap implausible extremes.
+    return np.where(np.isnan(out), np.nan, np.clip(out, 3.0, 150.0))
+
+
 def _sample(raster: np.ndarray, transform, xs, ys) -> np.ndarray:
     cols, rows = ~transform * (np.asarray(xs), np.asarray(ys))
     rows = np.clip(rows.astype(int), 0, raster.shape[0] - 1)
@@ -195,6 +225,13 @@ def derive_all(city_id: str) -> None:
     height[use_f] = tag_f[use_f] * FLOOR_HEIGHT_M
     source[use_f] = "tagged_floors"
     est = np.isnan(height)
+    h25_path = next(iter(sorted(raw.glob("open_buildings_25d_*_4m.tif"), reverse=True)), None)
+    if h25_path is not None and est.any():
+        h25 = _footprint_heights(h25_path, bld_utm)
+        use25 = est & ~np.isnan(h25)
+        height[use25] = h25[use25]
+        source[use25] = "open_buildings_25d"
+        est = np.isnan(height)
     height[est] = DEFAULT_FLOORS * FLOOR_HEIGHT_M
     floors = np.where(has_f, tag_f, np.maximum(1, np.round(height / FLOOR_HEIGHT_M)))
 

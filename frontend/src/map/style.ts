@@ -12,6 +12,10 @@ export const EMPTY_FC: GeoJSON.FeatureCollection = { type: 'FeatureCollection', 
 /** Layers that respond to clicks, in priority order. */
 export const INTERACTIVE_LAYERS = ['facilities-circle', 'atlas-buildings', 'atlas-roads-hit', 'zones-fill'];
 
+/** Imagery attributions (shown by the map's attribution control). */
+const S2_ATTR = '<a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2023)';
+const NIGHT_ATTR = 'Night lights: NASA Earth Observatory / NOAA NGDC VIIRS Black Marble via NASA GIBS';
+
 export function buildStyle(city: CityConfig): StyleSpecification {
   const [w, s, e, n] = city.bbox;
   return {
@@ -20,20 +24,28 @@ export function buildStyle(city: CityConfig): StyleSpecification {
     glyphs: GLYPHS,
     projection: { type: 'globe' },
     sky: {
-      'sky-color': '#07111F',
-      'horizon-color': '#123a5c',
-      'fog-color': '#07111F',
-      'sky-horizon-blend': 0.5,
-      'horizon-fog-blend': 0.6,
-      'fog-ground-blend': 0.85,
+      'sky-color': '#050d1a',
+      'horizon-color': '#1b4f7a',
+      'fog-color': '#0a1a2c',
+      'sky-horizon-blend': 0.6,
+      'horizon-fog-blend': 0.7,
+      'fog-ground-blend': 0.7,
       'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 8, 0],
     },
-    light: { anchor: 'viewport', color: '#d6ecff', intensity: 0.32, position: [1.2, 200, 35] },
+    light: { anchor: 'map', color: '#fff2df', intensity: 0.5, position: [1.35, 215, 32] },
     sources: {
       ofm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' },
+      night: {
+        type: 'raster', tileSize: 256, maxzoom: 8, attribution: NIGHT_ATTR,
+        tiles: ['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png'],
+      },
+      s2: {
+        type: 'raster', tileSize: 256, minzoom: 4, maxzoom: 15, attribution: S2_ATTR,
+        tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.jpg'],
+      },
       atlas: {
         type: 'vector', tiles: [tileUrl()], minzoom: 8, maxzoom: 16, bounds: [w - 0.01, s - 0.01, e + 0.01, n + 0.01],
-        attribution: 'ATLAS · Overture Maps, Google Open Buildings, Microsoft, © OpenStreetMap contributors',
+        attribution: 'ATLAS · Overture Maps, Google Open Buildings (footprints &amp; 2.5D heights), Microsoft, © OpenStreetMap contributors',
       },
       zones: { type: 'geojson', data: '/api/layers/zones', promoteId: 'zone_id' },
       facilities: { type: 'geojson', data: '/api/layers/facilities', promoteId: 'facility_id' },
@@ -50,20 +62,26 @@ export function buildStyle(city: CityConfig): StyleSpecification {
       },
     },
     layers: [
-      { id: 'background', type: 'background', paint: { 'background-color': '#06101d' } },
-      // ---------------------------------------------------------------- basemap (context only)
+      { id: 'background', type: 'background', paint: { 'background-color': '#050c18' } },
+      // ---------------------------------------------------------------- imagery: night Earth -> Sentinel-2 ground
+      { id: 'night-lights', type: 'raster', source: 'night', maxzoom: 8.5,
+        paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 1, 7.5, 0], 'raster-fade-duration': 300 } },
+      { id: 's2-imagery', type: 'raster', source: 's2', minzoom: 4,
+        paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, 7.5, 1], 'raster-fade-duration': 300,
+                 'raster-saturation': -0.15, 'raster-contrast': 0.05, 'raster-brightness-max': 0.9 } },
+      // ---------------------------------------------------------------- vector context (dark modes)
       { id: 'ofm-landcover', type: 'fill', source: 'ofm', 'source-layer': 'landcover', filter: ['in', ['get', 'class'], ['literal', ['wood', 'grass', 'wetland', 'farmland']]],
         paint: { 'fill-color': '#0a1c24', 'fill-opacity': 0.55 } },
       { id: 'ofm-park', type: 'fill', source: 'ofm', 'source-layer': 'park', paint: { 'fill-color': '#0b2420', 'fill-opacity': 0.5 } },
-      { id: 'ofm-water', type: 'fill', source: 'ofm', 'source-layer': 'water', paint: { 'fill-color': '#0a2540' } },
+      { id: 'ofm-water', type: 'fill', source: 'ofm', 'source-layer': 'water', minzoom: 5, paint: { 'fill-color': '#0a2540' } },
       { id: 'ofm-waterway', type: 'line', source: 'ofm', 'source-layer': 'waterway', minzoom: 6,
         paint: { 'line-color': '#0d3152', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 14, 2.5] } },
       { id: 'ofm-boundary-glow', type: 'line', source: 'ofm', 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]],
-        paint: { 'line-color': '#19C5F0', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.35, 8, 0.12], 'line-width': 5, 'line-blur': 4 } },
+        paint: { 'line-color': '#19C5F0', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.28, 8, 0.1], 'line-width': 5, 'line-blur': 4 } },
       { id: 'ofm-boundary-state', type: 'line', source: 'ofm', 'source-layer': 'boundary', filter: ['all', ['>', ['get', 'admin_level'], 2], ['<=', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]],
-        paint: { 'line-color': '#24506e', 'line-width': 0.6, 'line-dasharray': [3, 2], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.7, 10, 0.25] } },
+        paint: { 'line-color': '#3a6d94', 'line-width': 0.6, 'line-dasharray': [3, 2], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.6, 10, 0.25] } },
       { id: 'ofm-boundary', type: 'line', source: 'ofm', 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]],
-        paint: { 'line-color': '#3fb6dc', 'line-width': 0.9, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.7, 10, 0.25] } },
+        paint: { 'line-color': '#5fc8ea', 'line-width': 0.9, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.75, 10, 0.25] } },
       { id: 'ofm-roads', type: 'line', source: 'ofm', 'source-layer': 'transportation', minzoom: 5,
         filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor']]],
         paint: { 'line-color': ['match', ['get', 'class'], ['motorway', 'trunk'], '#1f4466', 'primary', '#1b3a58', '#16304a'],
@@ -102,21 +120,25 @@ export function buildStyle(city: CityConfig): StyleSpecification {
         paint: { 'line-color': ['match', ['get', 'role'], 'modified_trip', '#FFB547', '#45D6A5'],
                  'line-width': ['interpolate', ['linear'], ['zoom'], 11, 3, 17, 9], 'line-opacity': 0.95 } },
       { id: 'closed-line', type: 'line', source: 'closed', paint: { 'line-color': '#FF5B68', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 4, 17, 12], 'line-dasharray': [1, 1] } },
+      // Soft contact shadow around footprints (MapLibre has no ambient occlusion for extrusions).
+      { id: 'atlas-buildings-ao', type: 'line', source: 'atlas', 'source-layer': 'buildings', minzoom: 14.5,
+        paint: { 'line-color': '#000000', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 16, 0.32],
+                 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 1.5, 18, 6], 'line-blur': ['interpolate', ['linear'], ['zoom'], 15, 1.5, 18, 6] } },
       { id: 'atlas-buildings', type: 'fill-extrusion', source: 'atlas', 'source-layer': 'buildings',
-        paint: { 'fill-extrusion-color': '#17406a', 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0,
-                 'fill-extrusion-opacity': 0.92, 'fill-extrusion-vertical-gradient': true } },
+        paint: { 'fill-extrusion-color': '#c7c0b4', 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0,
+                 'fill-extrusion-opacity': 1, 'fill-extrusion-vertical-gradient': true } },
       { id: 'zones-outline', type: 'line', source: 'zones',
         paint: { 'line-color': ['match', ['feature-state', 'hl'], 'gap', '#FFB547', 'selected', '#19C5F0', '#FF5B68'],
                  'line-width': ['case', ['!=', ['feature-state', 'hl'], null], 1.6, 0],
                  'line-opacity': ['case', ['!=', ['feature-state', 'hl'], null], 0.95, 0] } },
       { id: 'facilities-circle', type: 'circle', source: 'facilities', layout: { visibility: 'none' },
         paint: { 'circle-color': ['match', ['get', 'type'], 'hospital', '#FF5B68', 'clinic', '#FF8FA3', 'school', '#568CFF', 'higher_education', '#9B8CFF', 'fire_station', '#FFB547', 'police', '#45D6A5', '#19C5F0'],
-                 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.5, 16, 7],
+                 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.5, 16, 7], 'circle-pitch-alignment': 'map',
                  'circle-stroke-color': ['case', ['boolean', ['feature-state', 'selected'], false], '#ffffff', '#07111F'],
                  'circle-stroke-width': ['case', ['boolean', ['feature-state', 'selected'], false], 2.5, 1.2] } },
       { id: 'facilities-label', type: 'symbol', source: 'facilities', minzoom: 15, layout: { visibility: 'none', 'text-field': ['get', 'name'], 'text-font': FONT,
           'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 9 },
-        paint: { 'text-color': '#c9d7e6', 'text-halo-color': '#07111F', 'text-halo-width': 1.5 } },
+        paint: { 'text-color': '#e3ebf3', 'text-halo-color': '#07111F', 'text-halo-width': 1.5 } },
       { id: 'draw-fill', type: 'fill', source: 'draw', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': '#19C5F0', 'fill-opacity': 0.12 } },
       { id: 'draw-line', type: 'line', source: 'draw', paint: { 'line-color': '#19C5F0', 'line-width': 2, 'line-dasharray': [2, 1] } },
       { id: 'draw-points', type: 'circle', source: 'draw', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 4, 'circle-color': '#19C5F0' } },
@@ -127,7 +149,7 @@ export function buildStyle(city: CityConfig): StyleSpecification {
         paint: { 'text-color': '#F3F7FC', 'text-halo-color': '#07111F', 'text-halo-width': 2 } },
       { id: 'localities-label', type: 'symbol', source: 'localities', minzoom: 12.5,
         layout: { 'text-field': ['upcase', ['get', 'name']], 'text-font': FONT_BOLD, 'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 9, 16, 12], 'text-letter-spacing': 0.12, 'text-max-width': 8 },
-        paint: { 'text-color': '#8fb4d6', 'text-halo-color': '#06101d', 'text-halo-width': 1.6, 'text-opacity': 0.85 } },
+        paint: { 'text-color': '#dbe9f7', 'text-halo-color': 'rgba(5,12,24,0.85)', 'text-halo-width': 1.8, 'text-opacity': 0.9 } },
       { id: 'beacon-glow', type: 'circle', source: 'beacon', maxzoom: 9,
         paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 14, 8, 40], 'circle-color': '#19C5F0', 'circle-opacity': 0.25, 'circle-blur': 0.9 } },
       { id: 'beacon-dot', type: 'circle', source: 'beacon', maxzoom: 9,
@@ -141,7 +163,7 @@ export function buildStyle(city: CityConfig): StyleSpecification {
                     12, ['match', ['get', 'class'], 'country', 13, 'state', 10, 'city', 18, 12]],
                   'text-transform': ['match', ['get', 'class'], ['country', 'state'], 'uppercase', 'none'], 'text-letter-spacing': ['match', ['get', 'class'], ['country', 'state'], 0.15, 0.02],
                   'text-max-width': 8 },
-        paint: { 'text-color': ['match', ['get', 'class'], 'city', '#e6f2ff', '#7d97b3'], 'text-halo-color': '#06101d', 'text-halo-width': 1.6 } },
+        paint: { 'text-color': ['match', ['get', 'class'], 'city', '#e6f2ff', '#9db3c9'], 'text-halo-color': '#06101d', 'text-halo-width': 1.6 } },
     ],
   };
 }

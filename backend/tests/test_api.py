@@ -22,7 +22,8 @@ def test_vector_tile_has_city_layers(client):
     tile = mapbox_vector_tile.decode(r.content)
     assert {"buildings", "roads"} <= set(tile)
     b = tile["buildings"]["features"][0]
-    assert b["id"] is not None and b["properties"]["hsrc"] in {"assumed_default", "tagged_height", "tagged_floors"}
+    assert b["id"] is not None
+    assert b["properties"]["hsrc"] in {"assumed_default", "tagged_height", "tagged_floors", "open_buildings_25d"}
 
 
 def test_tile_outside_city_is_empty(client):
